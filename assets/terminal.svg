@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="487" viewBox="0 0 980 487" role="img" aria-label="Session SOC-Collect animee">
+  <title>Session SOC-Collect : banniere, ALERT, STATS, LAST, QUIT, BUSY</title>
+  <style>
+    .t { font: 500 14px 'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'DejaVu Sans Mono','Courier New',monospace; white-space: pre; }
+    .b { font-weight: 700; }
+    .hdr { font: 700 13px 'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'DejaVu Sans Mono','Courier New',monospace; fill: #c9ccd1; letter-spacing: 1px; }
+    .scan { animation: sc 5s linear infinite; }
+    @keyframes sc { from { transform: translateY(-60px); } to { transform: translateY(487px); } }
+    .led { animation: led 1.2s steps(1) infinite; }
+    @keyframes led { 50% { opacity: .2; } }
+    @keyframes l0 { 0%,2.31% { transform: translateX(0); } 5.81%,96% { transform: translateX(258px); } 100% { transform: translateX(0); } }
+    .l0 { animation: l0 26.0s steps(78) infinite; }
+    @keyframes l1 { 0%,7.92% { transform: translateX(0); } 8.38%,96% { transform: translateX(746px); } 100% { transform: translateX(0); } }
+    .l1 { animation: l1 26.0s steps(3) infinite; }
+    @keyframes l2 { 0%,9.73% { transform: translateX(0); } 13.10%,96% { transform: translateX(250px); } 100% { transform: translateX(0); } }
+    .l2 { animation: l2 26.0s steps(75) infinite; }
+    @keyframes l3 { 0%,15.21% { transform: translateX(0); } 15.67%,96% { transform: translateX(208px); } 100% { transform: translateX(0); } }
+    .l3 { animation: l3 26.0s steps(3) infinite; }
+    @keyframes l4 { 0%,17.02% { transform: translateX(0); } 24.29%,96% { transform: translateX(494px); } 100% { transform: translateX(0); } }
+    .l4 { animation: l4 26.0s steps(162) infinite; }
+    @keyframes l5 { 0%,26.40% { transform: translateX(0); } 26.87%,96% { transform: translateX(74px); } 100% { transform: translateX(0); } }
+    .l5 { animation: l5 26.0s steps(3) infinite; }
+    @keyframes l6 { 0%,28.21% { transform: translateX(0); } 35.21%,96% { transform: translateX(477px); } 100% { transform: translateX(0); } }
+    .l6 { animation: l6 26.0s steps(156) infinite; }
+    @keyframes l7 { 0%,37.33% { transform: translateX(0); } 37.79%,96% { transform: translateX(74px); } 100% { transform: translateX(0); } }
+    .l7 { animation: l7 26.0s steps(3) infinite; }
+    @keyframes l8 { 0%,39.13% { transform: translateX(0); } 40.08%,96% { transform: translateX(99px); } 100% { transform: translateX(0); } }
+    .l8 { animation: l8 26.0s steps(21) infinite; }
+    @keyframes l9 { 0%,42.19% { transform: translateX(0); } 42.65%,96% { transform: translateX(401px); } 100% { transform: translateX(0); } }
+    .l9 { animation: l9 26.0s steps(3) infinite; }
+    @keyframes l10 { 0%,44.00% { transform: translateX(0); } 47.37%,96% { transform: translateX(250px); } 100% { transform: translateX(0); } }
+    .l10 { animation: l10 26.0s steps(75) infinite; }
+    @keyframes l11 { 0%,49.48% { transform: translateX(0); } 49.94%,96% { transform: translateX(183px); } 100% { transform: translateX(0); } }
+    .l11 { animation: l11 26.0s steps(3) infinite; }
+    @keyframes l12 { 0%,51.29% { transform: translateX(0); } 52.37%,96% { transform: translateX(107px); } 100% { transform: translateX(0); } }
+    .l12 { animation: l12 26.0s steps(24) infinite; }
+    @keyframes l13 { 0%,54.48% { transform: translateX(0); } 54.94%,96% { transform: translateX(645px); } 100% { transform: translateX(0); } }
+    .l13 { animation: l13 26.0s steps(3) infinite; }
+    @keyframes l14 { 0%,56.29% { transform: translateX(0); } 56.75%,96% { transform: translateX(603px); } 100% { transform: translateX(0); } }
+    .l14 { animation: l14 26.0s steps(3) infinite; }
+    @keyframes l15 { 0%,58.10% { transform: translateX(0); } 58.56%,96% { transform: translateX(65px); } 100% { transform: translateX(0); } }
+    .l15 { animation: l15 26.0s steps(3) infinite; }
+    @keyframes l16 { 0%,59.90% { transform: translateX(0); } 60.71%,96% { transform: translateX(90px); } 100% { transform: translateX(0); } }
+    .l16 { animation: l16 26.0s steps(18) infinite; }
+    @keyframes l17 { 0%,62.83% { transform: translateX(0); } 63.29%,96% { transform: translateX(65px); } 100% { transform: translateX(0); } }
+    .l17 { animation: l17 26.0s steps(3) infinite; }
+    @keyframes l18 { 0%,64.63% { transform: translateX(0); } 65.10%,96% { transform: translateX(662px); } 100% { transform: translateX(0); } }
+    .l18 { animation: l18 26.0s steps(3) infinite; }
+  </style>
+  <defs>
+    <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff1f3d" stop-opacity="0"/><stop offset=".5" stop-color="#ff1f3d" stop-opacity=".12"/><stop offset="1" stop-color="#ff1f3d" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="487" rx="12" fill="#0b0c10" stroke="#ff1f3d" stroke-opacity=".55"/>
+  <rect width="980" height="34" rx="12" fill="#15161b"/>
+  <rect y="22" width="980" height="12" fill="#15161b"/>
+  <circle cx="22" cy="17" r="6" fill="#ff1f3d"/><circle cx="42" cy="17" r="6" fill="#7a0013"/><circle cx="62" cy="17" r="6" fill="#3d000a"/>
+  <text class="hdr" x="490.0" y="22" text-anchor="middle">soc-analyst@esgi : ~/SOC-Collect</text>
+  <circle class="led" cx="956" cy="17" r="5" fill="#ff1f3d"/>
+  <text x="22" y="79" fill="#f5f5f7" class="t">$ make &amp;&amp; ./serveur 7000 4</text><rect class="l0" x="20" y="63" width="950" height="21" fill="#0b0c10"/><text x="22" y="100" fill="#7d828c" class="t">2026-12-07T14:03:00 [INFO] s=- - START port=7000 max_clients=4 max_par_ip=0 pid=4242</text><rect class="l1" x="20" y="84" width="950" height="21" fill="#0b0c10"/><text x="22" y="121" fill="#f5f5f7" class="t">$ ./client 127.0.0.1 7000</text><rect class="l2" x="20" y="105" width="950" height="21" fill="#0b0c10"/><text x="22" y="142" fill="#e6e6e6" class="t">HELLO SOC-Collect v1</text><rect class="l3" x="20" y="126" width="950" height="21" fill="#0b0c10"/><text x="22" y="163" fill="#ff1f3d" class="t b">&gt; ALERT CRIT edr-07 Ransomware detecte sur SRV-FILE-02</text><rect class="l4" x="20" y="147" width="950" height="21" fill="#0b0c10"/><text x="22" y="184" fill="#39ff88" class="t b">OK 1</text><rect class="l5" x="20" y="168" width="950" height="21" fill="#0b0c10"/><text x="22" y="205" fill="#ff1f3d" class="t b">&gt; ALERT WARN fw_dmz Scan de ports depuis 203.0.113.9</text><rect class="l6" x="20" y="189" width="950" height="21" fill="#0b0c10"/><text x="22" y="226" fill="#39ff88" class="t b">OK 2</text><rect class="l7" x="20" y="210" width="950" height="21" fill="#0b0c10"/><text x="22" y="247" fill="#ff1f3d" class="t b">&gt; STATS</text><rect class="l8" x="20" y="231" width="950" height="21" fill="#0b0c10"/><text x="22" y="268" fill="#e6e6e6" class="t">STATS total=2 info=0 warn=1 crit=1 actifs=1</text><rect class="l9" x="20" y="252" width="950" height="21" fill="#0b0c10"/><text x="22" y="289" fill="#ff1f3d" class="t b">&gt; ALERT DEBUG ids-01 test</text><rect class="l10" x="20" y="273" width="950" height="21" fill="#0b0c10"/><text x="22" y="310" fill="#ff5f6d" class="t b">ERR 400 BAD_LEVEL</text><rect class="l11" x="20" y="294" width="950" height="21" fill="#0b0c10"/><text x="22" y="331" fill="#ff1f3d" class="t b">&gt; LAST 2</text><rect class="l12" x="20" y="315" width="950" height="21" fill="#0b0c10"/><text x="22" y="352" fill="#e6e6e6" class="t">#1 2026-12-07T14:03:12 CRIT edr-07 127.0.0.1:51368 Ransomware detecte...</text><rect class="l13" x="20" y="336" width="950" height="21" fill="#0b0c10"/><text x="22" y="373" fill="#e6e6e6" class="t">#2 2026-12-07T14:03:19 WARN fw_dmz 127.0.0.1:51368 Scan de ports...</text><rect class="l14" x="20" y="357" width="950" height="21" fill="#0b0c10"/><text x="22" y="394" fill="#e6e6e6" class="t">END</text><rect class="l15" x="20" y="378" width="950" height="21" fill="#0b0c10"/><text x="22" y="415" fill="#ff1f3d" class="t b">&gt; QUIT</text><rect class="l16" x="20" y="399" width="950" height="21" fill="#0b0c10"/><text x="22" y="436" fill="#e6e6e6" class="t">BYE</text><rect class="l17" x="20" y="420" width="950" height="21" fill="#0b0c10"/><text x="22" y="457" fill="#7d828c" class="t">2026-12-07T14:03:41 [WARN] s=6 127.0.0.1:51380 BUSY refuse (serveur plein)</text><rect class="l18" x="20" y="441" width="950" height="21" fill="#0b0c10"/>
+  <g class="scan"><rect width="980" height="60" fill="url(#sg)"/></g>
+</svg>

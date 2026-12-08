@@ -1,0 +1,53 @@
+name: Tâche / fonctionnalité
+description: Une mission du projet (exigence EX-xx, test, document)
+title: "[J?] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Ce qu'il faut réaliser et pourquoi.
+    validations:
+      required: true
+  - type: dropdown
+    id: responsable
+    attributes:
+      label: Responsable
+      options: [Marwan, Samy, Joseph]
+    validations:
+      required: true
+  - type: input
+    id: branche
+    attributes:
+      label: Branche
+      placeholder: feature/marwan-network
+  - type: input
+    id: exigences
+    attributes:
+      label: Exigences du sujet
+      placeholder: EX-04, EX-12, T6
+  - type: textarea
+    id: fichiers
+    attributes:
+      label: Fichiers concernés
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist
+      value: |
+        - [ ] Implémentation
+        - [ ] Tests
+        - [ ] Documentation
+  - type: textarea
+    id: acceptation
+    attributes:
+      label: Critères d'acceptation
+      description: Comment vérifier objectivement que c'est terminé.
+    validations:
+      required: true
+  - type: dropdown
+    id: priorite
+    attributes:
+      label: Priorité
+      options: ["priority:critical", "priority:high", "priority:medium", "priority:low"]

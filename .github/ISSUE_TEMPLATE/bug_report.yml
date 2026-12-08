@@ -1,0 +1,44 @@
+name: Bug
+description: Un comportement incorrect du serveur, du client ou de la recette
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Commandes exactes (serveur, nc/client, données envoyées).
+      placeholder: |
+        ./serveur 7000 4
+        printf 'ALERT INFO ids-01 test\n' | nc -N 127.0.0.1 7000
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: obtenu
+    attributes:
+      label: Résultat obtenu
+      description: Sortie réelle, extrait de soc.log, rapport Valgrind/TSan.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: exigence
+    attributes:
+      label: Exigence ou test concerné
+      placeholder: EX-07 / T5
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement
+      placeholder: Ubuntu 24.04 (WSL2), gcc 13.3
+  - type: dropdown
+    id: severite
+    attributes:
+      label: Sévérité
+      options: ["priority:critical", "priority:high", "priority:medium", "priority:low"]
