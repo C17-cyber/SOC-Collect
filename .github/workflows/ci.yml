@@ -19,6 +19,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# bash -eo pipefail pour chaque étape : dans « commande | tee », un échec
+# de la commande fait échouer l'étape (sans pipefail, tee masquerait l'échec).
+defaults:
+  run:
+    shell: bash
+
 permissions:
   contents: read
 
