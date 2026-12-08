@@ -7,6 +7,8 @@
 #  threads (nlwp), RSS et VSZ du processus, puis on mesure le temps de réponse
 #  d'une commande simple (STATS) dans la dernière place, et on tente 2
 #  connexions de plus (refus BUSY attendus).
+#  Le temps mesuré est l'aller-retour réseau d'une ligne : avec le stub du
+#  protocole, la réponse est « ERR 501 NOT_IMPLEMENTED » (le script l'indique).
 #  Uniquement en local (127.0.0.1), sur un serveur lancé par ce script.
 # =============================================================================
 set -u
@@ -27,6 +29,7 @@ PILE_KO=$(ulimit -s)
 echo "# Mesures de capacite SOC-Collect (generees par tests/capacite.sh)"
 echo "# Date    : $(date '+%Y-%m-%dT%H:%M:%S')"
 echo "# Systeme : $(uname -srm) ; $(nproc) CPU ; $(awk '/MemTotal/ {printf "%.1f Gio RAM", $2/1048576}' /proc/meminfo)"
+echo "# Protocole : $( [ -f "$RACINE/protocole.c" ] && echo "reel (STATS)" || echo "STUB (reponse ERR 501)" )"
 echo "# Pile par thread (ulimit -s, utilisee par glibc pour pthread) : ${PILE_KO} Kio"
 echo
 
@@ -38,7 +41,7 @@ mesurer_palier() {
     local dir="$TRAVAIL/p$max"; mkdir -p "$dir"
     ( cd "$dir" && exec "$SERVEUR" "$PORT" "$max" ) </dev/null >/dev/null 2>"$dir/stderr.log" &
     local pid=$!
-    for _ in $(seq 1 100); do grep -q ' START ' "$dir/soc.log" 2>/dev/null && break; sleep 0.1; done
+    for _ in $(seq 1 100); do grep -q ' START ' "$dir/stderr.log" 2>/dev/null && break; sleep 0.1; done
 
     # Référence : serveur au repos.
     read -r rss0 vsz0 <<<"$(ps -o rss=,vsz= -p "$pid")"
@@ -49,7 +52,7 @@ mesurer_palier() {
         sleep 30 | nc "${NC_FIN[@]}" "$HOTE" "$PORT" >/dev/null 2>&1 &
     done
     for _ in $(seq 1 200); do
-        [ "$(grep -c ' CONNECT$' "$dir/soc.log")" -ge $((max - 1)) ] && break
+        [ "$(grep -c ' CONNECT$' "$dir/stderr.log")" -ge $((max - 1)) ] && break
         sleep 0.1
     done
 
@@ -78,7 +81,7 @@ mesurer_palier() {
     for i in 1 2; do
         printf '' | timeout 5 nc "${NC_FIN[@]}" "$HOTE" "$PORT" | grep -q '^BUSY' && busy=$((busy + 1))
     done
-    local actifs; actifs=$(grep -c ' CONNECT$' "$dir/soc.log")
+    local actifs; actifs=$(grep -c ' CONNECT$' "$dir/stderr.log")
 
     printf '| %s | %s | %s | %s | %s | %s | %s | %d.%03d / %d.%03d |\n' \
         "$max" "$actifs" "$nlwp" \

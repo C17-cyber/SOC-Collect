@@ -1,55 +1,33 @@
 # Fiches de mission
 
-> Le sujet prévoit un **binôme** (développeur A « Réseau & concurrence », développeur B « Protocole & recette »). L'équipe compte **trois** membres : la partie B est répartie entre Samy (protocole, état) et Joseph (journal, client, recette). **Cette organisation à trois doit être validée par l'enseignant** ; elle ne l'est pas à ce jour à notre connaissance.
+> Le sujet prévoit un **binôme** (développeur A « Réseau & concurrence », développeur B « Protocole & recette », partie 5). L'équipe compte **trois** membres : la partie B est répartie entre Samy (protocole, état) et Joseph (journal, client, recette). **Cette organisation doit être validée par l'enseignant.**
 >
-> Le code a été préparé localement. **Chaque membre doit le relire, le comprendre, l'adapter si besoin, le tester et le publier lui-même** depuis son compte. L'enseignant interroge individuellement : un membre incapable d'expliquer une partie perd les points correspondants.
+> Ces fiches donnent les **exigences, signatures, critères d'acceptation et tests** : elles ne contiennent pas les implémentations. Chacun **écrit, teste et publie lui-même** son module, depuis son compte et sa branche. L'enseignant interroge individuellement : chacun doit pouvoir expliquer chaque ligne qu'il a poussée.
+>
+> Règles communes : [CONTRIBUTING.md](CONTRIBUTING.md) · Intégration et stubs : [INTEGRATION.md](INTEGRATION.md) · Protocole : [PROTOCOL.md](PROTOCOL.md).
 
 ---
 
 ## Marwan — Team Leader, Lead Developer & Network Architect
 
-**Branche** : `feature/marwan-network`
+**Branche** : `feature/marwan-network` · **État** : socle réseau disponible ✅
 
 ### Fichiers attribués
-`commun.h`, `serveur.c`, `net_util.c`, `net_util.h`, `Makefile`, `.github/workflows/ci.yml`, `docker/Dockerfile`, `tests/capacite.sh`, `README.md`, `.gitignore`, `.gitattributes`, `.editorconfig`, partie « places » de `etat.c` (`etat_reserver_place`, `etat_liberer_place`, `etat_attendre_fin_sessions`).
+`commun.h`, `serveur.c`, `net_util.c`, `net_util.h`, `Makefile`, `stubs/`, `tests/socle_reseau.sh`, `tests/client_epipe.pl`, `tests/capacite.sh`, `tests/contre_experience_sigpipe.sh`, `.github/workflows/ci.yml`, `docker/Dockerfile`, `README.md`, `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md`.
 
-### Exigences
-EX-01, EX-02, EX-03, EX-04, EX-05, EX-06, EX-07, EX-08, EX-09, EX-10, EX-12 ; bonus SIGINT et limite par IP.
+### Exigences du sujet
+EX-01 à EX-10, EX-12 ; bonus arrêt propre SIGINT et limite par IP ; J5 : mesures de capacité, partie architecture du rapport.
 
-### Missions
-1. Administration GitHub : permissions, protection de `main`, labels, jalons, revue et fusion des PR ([GITHUB_SETUP.md](GITHUB_SETUP.md)).
-2. Socket d'écoute, boucle `accept()`, contrôle de capacité, création/détachement des threads.
-3. Flux TCP : `lire_ligne`, `envoyer_tout`, `repondre`.
-4. Durcissement réseau : SIGPIPE, délais, arrêt propre.
-5. Intégration de `traiter_commande()` dans `gerer_client()`.
-6. Mesures de capacité (J5), partie architecture du rapport (D1, D2).
+### Reste à faire
+1. Relire et maîtriser ligne par ligne `serveur.c` et `net_util.c` (code produit avec un assistant IA : voir la déclaration du rapport).
+2. Relire les PR de Samy et Joseph (grille sécurité 3.1), fusionner après approbation.
+3. Intégration finale : `make complet`, retrait des stubs ([INTEGRATION.md](INTEGRATION.md)).
+4. `make capacite` sur la version complète ; §2, §6 et §8 du rapport.
+5. Administration GitHub : protection de `main`, checks obligatoires, release.
 
-### Fonctions à maîtriser ligne par ligne
-`main`, `creer_socket_ecoute`, `installer_signaux`, `sur_signal_arret`, `refuser`, `gerer_client`, `poser_delais`, `lire_entier`, `lire_ligne`, `extraire_ligne`, `envoyer_tout`, `repondre`, `etat_reserver_place`, `etat_liberer_place`, `etat_attendre_fin_sessions`.
-
-### Tests associés
-T1, T4, T5, T6, T8, T9, T10, C09, C10, C12, C13, C14, C16, C17, C18, B2, B3 ; `make capacite`.
-
-### Livrables
-Serveur fonctionnel, Makefile (`all`, `clean`, `tsan`), CI, README, `tests/capacite.txt`, sections 2 et 6 du rapport, note DSI (relecture).
-
-### Critères de validation
-- `make` : zéro avertissement ; `make test` : T1, T4, T5, T6, T8, T9, T10 PASS.
-- Sait démontrer en direct le 5e `nc` qui reçoit BUSY et `ps -o nlwp= -p <pid>`.
-
-### Dépendances
-- Reçoit de Samy : `traiter_commande()` (contrat figé en J0), fonctions `etat_*` des alertes.
-- Reçoit de Joseph : `journaliser()`, client `-frag` pour T4.
-- Fournit à tous : `commun.h`, `net_util`, la CI.
-
-### Checklist
-- [ ] Relu et compris `serveur.c` et `net_util.c` en entier
-- [ ] Sait expliquer pourquoi le contexte est alloué par `malloc` et non `&fd`
-- [ ] Sait expliquer le check-then-act et où il se trouve
-- [ ] Sait expliquer pourquoi `etat_liberer_place` est la dernière instruction du thread
-- [ ] A lancé `make test` et `make capacite` lui-même
-- [ ] Permissions GitHub configurées et vérifiées
-- [ ] Rapport : architecture, mesures, note DSI relues
+### Critères d'acceptation
+- `make` : zéro avertissement ; `make test-socle` : 14/14 PASS ; CI verte.
+- Démonstration en direct : le 5e `nc` reçoit `BUSY` ; `ps -o nlwp= -p <pid>`.
 
 ### Questions possibles de l'enseignant
 1. Pourquoi ne pas passer `&fd` à `pthread_create` ?
@@ -58,119 +36,147 @@ Serveur fonctionnel, Makefile (`all`, `clean`, `tsan`), CI, README, `tests/capac
 4. Montrez où se trouvent le test et l'incrément de `nb_clients`. Pourquoi dans la même section critique ?
 5. `lire_ligne` reçoit `"PI"`, `"NG\nTI"`, `"ME\n"` : déroulez l'algorithme.
 6. Que fait le serveur avec une ligne de 100 000 octets ? Quelle mémoire utilise-t-il ?
-7. Pourquoi `MSG_NOSIGNAL` **et** `SIG_IGN` ?
-8. Un client envoie un octet toutes les 59 s : que se passe-t-il ? Comment corriger ?
+7. Pourquoi `MSG_NOSIGNAL` **et** `SIG_IGN` ? Comment avez-vous provoqué un vrai EPIPE ?
+8. Un client envoie un octet toutes les 59 s : que se passe-t-il ?
 9. Pourquoi le gestionnaire de SIGINT appelle-t-il `shutdown()` et pas `close()` ou `printf()` ?
-10. Pourquoi la VSZ fait 1,6 Gio à 200 clients alors que la RSS fait 5 Mio ?
+10. Pourquoi la VSZ croît-elle de 8 Mio par client alors que la RSS reste faible ?
+
+### Messages de commit suggérés (pour de futurs changements réels)
+- `perf(capacite): measure 4/50/200 clients on the complete server`
+- `fix(net): <correction précise> (EX-xx)`
+- `chore(integration): remove temporary stubs after full integration`
+- `docs(rapport): write capacity analysis and CIO note`
 
 ---
 
 ## Samy — Backend Developer & SOC Protocol Engineer
 
-**Branche** : `feature/samy-protocol`
+**Branche** : `feature/samy-protocol` · **État** : à développer 🛠️
 
 ### Fichiers attribués
-`protocole.c`, `protocole.h`, `etat.c` (partie alertes), `etat.h`, `tests/test_protocole.c`, [PROTOCOL.md](PROTOCOL.md).
+À créer : `protocole.c`, `etat.c`, `tests/test_protocole.c`. À compléter : `etat.h` (squelette), `docs/PROTOCOL.md` (sections 3 et 4.2), `RAPPORT.md` §2.2 et §3.
+Ne pas modifier sans accord de l'équipe : `protocole.h`, `commun.h`, `journal.h`.
 
-### Exigences
-EX-11, EX-13, EX-14 ; commandes ALERT, STATS, QUIT ; bonus LAST.
+### Exigences du sujet
+Thème A (ALERT, STATS, QUIT), conventions communes, EX-11, EX-13, EX-14 ; bonus `LAST <k>`. Partie 5 : « commandes métier testées hors réseau » (J3).
 
-### Missions
-1. Analyse stricte des commandes, sans `strtok` ni `atoi`.
-2. `ALERT` : niveaux, source (1–32 car.), message = reste de la ligne, id unique.
-3. `STATS` : instantané cohérent des compteurs.
-4. `QUIT` : `BYE` + `ACTION_FERMER`.
-5. État partagé : mutex, ordre des verrous documenté en tête de `etat.h`.
-6. Bonus `LAST <k>` : tampon circulaire de 10 alertes.
-7. Tests métier hors réseau (`make unit`), partie protocole du rapport.
+### Signatures disponibles
+```c
+/* protocole.h — imposée par le sujet, à implémenter dans protocole.c */
+action_t traiter_commande(const contexte_client_t *ctx, const char *ligne,
+                          char *reponse, size_t taille);
 
-### Fonctions à maîtriser
-`traiter_commande`, `mot_suivant`, `cmd_alert`, `cmd_stats`, `cmd_last`, `analyser_niveau`, `source_valide`, `ecrire`, `erreur`, `assainir`, `etat_enregistrer_alerte`, `etat_lire_stats`, `etat_dernieres_alertes`, `etat_nom_niveau`.
+/* commun.h — fournie par serveur.c : sessions actives (pour STATS) */
+unsigned serveur_clients_actifs(void);
 
-### Tests associés
-`make unit` (39 cas), T2, T3, T7, C01 à C08, B1.
+/* journal.h — fournie par Joseph (stub en attendant) */
+void journaliser(const char *niveau, const contexte_client_t *ctx, const char *fmt, ...);
+```
+Les fonctions de `etat.h` sont **à concevoir par Samy** (enregistrement d'une alerte avec identifiant, lecture des compteurs, dernières alertes pour le bonus).
+
+### Ordre de développement conseillé
+1. `etat.h` : ordre global des verrous (EX-14) et signatures des fonctions d'accès.
+2. `etat.c` : données `static`, mutex, fonctions d'accès (EX-13).
+3. `protocole.c` : découpage de la ligne, `QUIT`, commande inconnue.
+4. `ALERT` puis `STATS`, avec toutes les erreurs explicites (EX-11).
+5. `tests/test_protocole.c` + `make unit` (le programme de test définit lui-même `serveur_clients_actifs()`).
+6. Bonus `LAST <k>`.
+7. `docs/PROTOCOL.md`, rapport §2.2 et §3.
+
+### Critères d'acceptation
+- `make` : zéro avertissement avec `protocole.c` + `etat.c` (le stub est remplacé automatiquement) ; `make test-socle` reste à 14/14.
+- `make unit` : 0 échec, avec au moins 5 entrées malformées (argument manquant, en trop, non numérique, négatif, niveau invalide).
+- Une alerte invalide ne modifie aucun compteur.
+- T7 (recette de Joseph) : identifiants tous distincts sous accès simultanés ; TSan : 0 rapport.
+- Aucune variable partagée hors de `etat.c` ; aucun appel bloquant sous un verrou ; ordre des verrous documenté et respecté.
+
+### Tests à réaliser
+`make unit`, puis avec Joseph : T2, T3, T4, T6 (compteur), T7 ; `make tsan` + recette.
 
 ### Livrables
-Protocole complet, `docs/PROTOCOL.md`, partie 3 du rapport.
-
-### Critères de validation
-- `make unit` : 0 échec ; T7 : 400 OK et 400 id distincts.
-- Sait dérouler `cmd_alert` sur `ALERT  INFO x y` (double espace).
-
-### Dépendances
-- Utilise `journaliser()` (Joseph) — jamais en tenant `verrou_etat`.
-- Fournit `traiter_commande()` à Marwan (contrat d'interface).
-
-### Checklist
-- [ ] Relu et compris `protocole.c` et `etat.c` en entier
-- [ ] Sait expliquer pourquoi `strtok` est interdit et ce que fait `mot_suivant`
-- [ ] Sait expliquer pourquoi deux sondes ne peuvent pas obtenir le même id
-- [ ] Sait expliquer l'indice `(anneau_debut + premier + i) % LAST_MAX`
-- [ ] A lancé `make unit` et T7
-- [ ] PROTOCOL.md relu
+`protocole.c`, `etat.c`, `etat.h`, `tests/test_protocole.c`, `docs/PROTOCOL.md`, rapport §2.2, §3, question 3.
 
 ### Questions possibles de l'enseignant
 1. Pourquoi `strtok` pose-t-il problème dans un serveur multithread ?
 2. Que retourne `strtol("12abc", ...)` ? Comment détectez-vous l'erreur ?
-3. Pourquoi l'id et les compteurs sont-ils modifiés sous le **même** verrou ?
-4. Pourquoi `journaliser()` est-elle appelée **après** `pthread_mutex_unlock` ?
+3. Comment garantissez-vous que deux sondes simultanées n'obtiennent jamais le même identifiant ?
+4. Pourquoi ne jamais appeler `journaliser()` en tenant votre verrou ?
 5. Une alerte invalide modifie-t-elle les compteurs ? Montrez-le.
-6. `STATS` lit deux verrous : la réponse est-elle cohérente ? Dans quel sens ?
-7. Comment le tampon circulaire écrase-t-il la plus ancienne alerte ?
+6. `STATS` est-elle cohérente si une alerte arrive pendant la lecture ?
+7. Quel est votre ordre global des verrous, et pourquoi rend-il l'interblocage impossible ?
 8. Comment testez-vous le protocole sans réseau ?
+
+### Messages de commit suggérés
+- `feat(etat): add shared alert state with mutex-protected accessors (EX-13)`
+- `docs(etat): document global lock order (EX-14)`
+- `feat(protocole): parse commands and handle QUIT and unknown commands`
+- `feat(protocole): implement ALERT with unique sequential ids`
+- `feat(protocole): implement STATS`
+- `test(protocole): add offline unit tests for malformed input (EX-11)`
+- `feat(protocole): add LAST <k> bonus`
 
 ---
 
 ## Joseph — Security Engineer & QA Engineer
 
-**Branche** : `feature/joseph-security`
+**Branche** : `feature/joseph-security` · **État** : à développer 🛠️
 
 ### Fichiers attribués
-`journal.c`, `journal.h`, `client.c`, `tests/scenario.sh`, `tests/tsan.sh`, preuves `tests/resultats.txt`, `tests/valgrind.txt`, `tests/tsan.txt`, `tests/extrait_soc.log`, [SECURITY.md](SECURITY.md).
+À créer : `journal.c`, `client.c`, `tests/scenario.sh`, preuves `tests/resultats.txt`, `tests/valgrind.txt`, extrait de journal. À compléter : `docs/SECURITY.md` (sections 2.3, politique de journalisation), `RAPPORT.md` §2.3, §4 (coordination), §7.
+Ne pas modifier sans accord de l'équipe : `journal.h`, `net_util.h`, `commun.h`.
 
-### Exigences
-EX-15, EX-16, EX-17 ; recette T1 à T10 ; audit Valgrind et TSan.
+### Exigences du sujet
+EX-15, EX-16, EX-17 ; recette 2.4 (T1 à T10) ; Valgrind (T10) ; `make tsan` ; registre des risques (J5).
 
-### Missions
-1. Journal thread-safe, horodaté (`localtime_r`), neutralisation des caractères de contrôle.
-2. Client interactif et mode `-frag <n>` (100 ms entre fragments).
-3. Recette automatisée reproductible, tests de robustesse, saturation, concurrence.
-4. Audit mémoire (Valgrind), concurrence (TSan), ASan/UBSan.
-5. Registre des risques et partie sécurité du rapport (D3).
+### Signatures disponibles
+```c
+/* journal.h — à implémenter dans journal.c */
+int  journal_ouvrir(const char *chemin);   /* 0 si OK, -1 sinon (errno) */
+void journal_fermer(void);
+void journaliser(const char *niveau, const contexte_client_t *ctx, const char *fmt, ...);
 
-### Fonctions à maîtriser
-`journaliser`, `journal_neutraliser`, `journal_ouvrir`, `journal_fermer` ; client : `main`, `envoyer_ligne`, `afficher_reception` ; tous les tests de `scenario.sh`.
+/* net_util.h — fournie par Marwan, à utiliser dans client.c */
+int envoyer_tout(int fd, const char *buf, size_t len);   /* 0 si tout est envoyé, -1 sinon */
+```
+Usage imposé du client : `./client <ip> <port>` et `./client <ip> <port> -frag <n>` (morceaux de n octets, 100 ms entre deux).
 
-### Tests associés
-Tous ; en particulier T7, T9, T10, C15, C16, C19.
+### Ordre de développement conseillé
+1. `journal.c` (EX-15) : le stub est remplacé automatiquement ; vérifier `make test-socle` (14/14).
+2. `client.c` interactif (EX-16), puis `-frag` (EX-17).
+3. `tests/scenario.sh` : T1, T3, T4, T5, T6, T8, T9 (réseau, testables tout de suite), puis T2, T7 quand le protocole de Samy est intégré, puis T10 sous Valgrind.
+4. TSan et ASan sur la recette ; extrait de journal ≥ 30 lignes.
+5. `docs/SECURITY.md`, rapport §4 et §7, question 2.
+
+### Critères d'acceptation
+- Journal : un mutex dédié, fichier **et** stderr, horodatage réentrant, aucune ligne entrelacée, contenu client neutralisé (aucune fausse entrée possible), politique d'échec d'écriture documentée.
+- Client : bannière affichée, lignes envoyées avec `envoyer_tout()`, réponses affichées, sortie propre sur `BUSY` et à la fermeture par le serveur.
+- `tests/scenario.sh` exécutable tel quel, sortie complète dans `tests/resultats.txt`, tous les tests de 2.4 automatisés, un test ignoré est affiché SKIP et jamais PASS.
+- T10 : 0 octet perdu, aucun descripteur client ouvert ; TSan : 0 rapport.
+
+### Tests à réaliser
+T1 à T10 ; tests de robustesse supplémentaires (entrées malformées, falsification du journal) ; `make test`, Valgrind, `make tsan`.
 
 ### Livrables
-Client, journal, script de recette et ses sorties, partie 4 et 7 du rapport.
-
-### Critères de validation
-- `make test` : 32/32 PASS ; `make test-tsan` : 0 rapport ; `tests/valgrind.txt` : 0 octet perdu, 3 descripteurs (standard) à la sortie.
-- Sait démontrer la neutralisation d'une fausse ligne de journal.
-
-### Dépendances
-- `journaliser()` est utilisée par tous les modules : son prototype est figé.
-- Le client réutilise `envoyer_tout()` de Marwan.
-
-### Checklist
-- [ ] Relu et compris `journal.c`, `client.c`, `scenario.sh`
-- [ ] Sait expliquer pourquoi `localtime` est interdite
-- [ ] Sait expliquer pourquoi le formatage se fait **avant** de prendre le verrou
-- [ ] Sait expliquer pourquoi un shell non interactif ignore SIGINT pour les tâches de fond (test T9)
-- [ ] A lancé `make test`, `make valgrind`, `make test-tsan`
-- [ ] SECURITY.md et registre des risques relus
+`journal.c`, `client.c`, `tests/scenario.sh`, `tests/resultats.txt`, `tests/valgrind.txt`, extrait de journal, `docs/SECURITY.md`, rapport §2.3, §4, §7, question 2.
 
 ### Questions possibles de l'enseignant
 1. Comment un attaquant pourrait-il fabriquer une fausse entrée de journal ? Que fait votre code ?
-2. Pourquoi un mutex dédié au journal, et pourquoi la section critique est-elle si courte ?
-3. Que signifie « All heap blocks were freed » et « 3 open (3 std) » dans le rapport Valgrind ?
-4. ThreadSanitizer n'a rien signalé : est-ce une preuve ? Pourquoi ?
-5. Comment le mode `-frag` prouve-t-il que le serveur reconstitue les lignes ?
-6. Comment votre script évite-t-il les faux positifs liés aux temporisations ?
-7. Que se passe-t-il si `soc.log` ne peut plus être écrit ?
+2. Pourquoi un mutex dédié au journal ? Que contient la section critique ?
+3. Pourquoi `localtime` est-elle interdite dans un serveur multithread ?
+4. Que signifient « All heap blocks were freed » et les descripteurs listés par Valgrind ?
+5. ThreadSanitizer n'a rien signalé : est-ce une preuve ?
+6. Comment le mode `-frag` prouve-t-il que le serveur reconstitue les lignes ?
+7. Comment votre script évite-t-il les faux positifs liés aux temporisations ?
+8. Que se passe-t-il si `soc.log` ne peut plus être écrit ?
+
+### Messages de commit suggérés
+- `feat(journal): implement thread-safe logging to file and stderr (EX-15)`
+- `sec(journal): neutralise control characters in client data`
+- `feat(client): implement interactive client (EX-16)`
+- `feat(client): add -frag mode (EX-17)`
+- `test(scenario): automate network tests T1 T4 T5 T6 T8 T9`
+- `test(scenario): add T2 T3 T7 after protocol integration`
+- `test(valgrind): add T10 and evidence`
 
 ---
 
@@ -178,6 +184,7 @@ Client, journal, script de recette et ses sorties, partie 4 et 7 du rapport.
 
 | Livrable | Contributeurs |
 |---|---|
-| `RAPPORT.md` | les trois (sections réparties ci-dessus) |
-| Relecture croisée (J4, grille 3.1) | Marwan relit Samy et Joseph ; Samy relit Marwan ; Joseph relit Marwan |
-| Démonstration (2 tests tirés au sort) | n'importe quel membre doit pouvoir lancer n'importe quel test |
+| `RAPPORT.md` | sections réparties (tableau en tête du rapport) |
+| Relecture croisée (J4, grille 3.1) | Marwan relit Samy et Joseph ; Samy et Joseph relisent Marwan (#22) |
+| Démonstration (2 tests tirés au sort) | n'importe quel membre doit pouvoir lancer n'importe quel test (#26) |
+| Déclaration d'assistance | chacun pour son propre travail (#29) |

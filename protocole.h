@@ -1,18 +1,30 @@
 /*
- * protocole.h — Analyse et traitement des commandes SOC-Collect (thème A).
+ * protocole.h — Contrat d'interface entre le réseau et le métier (sujet, 5).
  *
- * Responsable : Samy.
+ * Responsable : Samy (implémentation dans protocole.c, à écrire).
+ * Utilisateur : serveur.c (Marwan) appelle traiter_commande() pour chaque
+ *               ligne complète reçue.
  *
- * C'est le CONTRAT D'INTERFACE fixé en J0 entre la partie réseau (Marwan)
- * et la partie métier (Samy) : une seule fonction, testable sans socket
- * (voir tests/test_protocole.c).
+ * Cette signature est imposée par le sujet : ne pas la modifier.
+ * Elle doit être testable sans socket (petit main de test).
  *
- * Protocole (une commande par ligne, mots séparés par UN espace) :
+ * Protocole du thème A (sujet, partie 1) :
  *   ALERT <INFO|WARN|CRIT> <source> <message>  -> OK <id>
- *   STATS                                      -> STATS total=.. info=.. warn=.. crit=.. actifs=..
- *   QUIT                                       -> BYE (puis fermeture)
- *   LAST <k>   (bonus, 1 <= k <= 10)           -> k lignes "#<id> ..." puis END
- * Erreurs : voir docs/PROTOCOL.md.
+ *   STATS                                      -> compteurs par niveau
+ *   QUIT                                       -> BYE, puis fermeture
+ *   LAST <k>                                   -> bonus facultatif
+ * Commande inconnue ou malformée : erreur explicite, session maintenue
+ * (conventions communes et EX-11). Spécification : docs/PROTOCOL.md.
+ *
+ * Côté serveur (déjà en place) :
+ *  - la ligne reçue ne contient ni '\n' final, ni '\r' final, ni octet nul ;
+ *  - la réponse est envoyée telle quelle avec envoyer_tout() ;
+ *  - ACTION_FERMER ferme la session après l'envoi de la réponse.
+ * Le nombre de sessions actives est disponible via serveur_clients_actifs()
+ * (commun.h).
+ *
+ * Tant que protocole.c n'existe pas, le Makefile compile
+ * stubs/protocole_stub.c, qui répond « ERR 501 NOT_IMPLEMENTED ».
  */
 #ifndef PROTOCOLE_H
 #define PROTOCOLE_H

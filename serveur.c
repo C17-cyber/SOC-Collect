@@ -25,10 +25,111 @@
 #include <unistd.h>
 
 #include "commun.h"
-#include "etat.h"
 #include "journal.h"
 #include "net_util.h"
 #include "protocole.h"
+
+/* ======================= Places de connexion (EX-04) ====================
+ * Contrôle de MAX_CLIENTS (sujet 2.1 : rôle de serveur.c). verrou_clients
+ * est le SEUL verrou de ce fichier ; il n'est jamais tenu pendant un appel
+ * bloquant ni pendant journaliser(). Variables static : accès uniquement
+ * par les fonctions ci-dessous. */
+
+typedef enum {
+    PLACE_OK = 0,        /* place réservée : le thread peut être créé       */
+    PLACE_PLEIN,         /* MAX_CLIENTS atteint -> BUSY                      */
+    PLACE_IP_PLEINE      /* bonus : limite par adresse IP atteinte -> BUSY   */
+} place_t;
+
+typedef struct {
+    in_addr_t ip;           /* adresse (ordre réseau)                        */
+    unsigned  nb;           /* sessions actives depuis cette adresse         */
+} compteur_ip_t;
+
+static pthread_mutex_t verrou_clients = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t  cond_sessions  = PTHREAD_COND_INITIALIZER;
+/* --- protégés par verrou_clients --- */
+static unsigned        nb_clients = 0;
+static compteur_ip_t   table_ip[MAX_CLIENTS_LIMITE];
+static size_t          nb_ip = 0;   /* entrées utilisées dans table_ip        */
+
+/* Recherche linéaire (au plus MAX_CLIENTS_LIMITE entrées). Verrou tenu. */
+static compteur_ip_t *chercher_ip(in_addr_t ip)
+{
+    for (size_t i = 0; i < nb_ip; i++)
+        if (table_ip[i].ip == ip)
+            return &table_ip[i];
+    return NULL;
+}
+
+static place_t reserver_place(unsigned max_clients, unsigned max_par_ip,
+                            struct in_addr ip)
+{
+    place_t res = PLACE_OK;
+
+    pthread_mutex_lock(&verrou_clients);
+    compteur_ip_t *c = chercher_ip(ip.s_addr);
+
+    /* TEST ... */
+    if (nb_clients >= max_clients || nb_ip >= MAX_CLIENTS_LIMITE) {
+        res = PLACE_PLEIN;
+    } else if (max_par_ip > 0 && c != NULL && c->nb >= max_par_ip) {
+        res = PLACE_IP_PLEINE;
+    } else {
+        /* ... ET INCRÉMENT dans la même section critique (check-then-act). */
+        nb_clients++;
+        if (c == NULL) {
+            c = &table_ip[nb_ip++];
+            c->ip = ip.s_addr;
+            c->nb = 0;
+        }
+        c->nb++;
+    }
+    pthread_mutex_unlock(&verrou_clients);
+    return res;
+}
+
+static void liberer_place(struct in_addr ip)
+{
+    pthread_mutex_lock(&verrou_clients);
+    if (nb_clients > 0)
+        nb_clients--;
+
+    compteur_ip_t *c = chercher_ip(ip.s_addr);
+    if (c != NULL && c->nb > 0 && --c->nb == 0)
+        *c = table_ip[--nb_ip];     /* retrait en O(1) : la dernière remonte */
+
+    if (nb_clients == 0)
+        pthread_cond_broadcast(&cond_sessions);   /* bonus SIGINT */
+    pthread_mutex_unlock(&verrou_clients);
+}
+
+unsigned serveur_clients_actifs(void)
+{
+    pthread_mutex_lock(&verrou_clients);
+    unsigned n = nb_clients;
+    pthread_mutex_unlock(&verrou_clients);
+    return n;
+}
+
+static unsigned attendre_fin_sessions(int delai_s)
+{
+    struct timespec limite;
+    clock_gettime(CLOCK_REALTIME, &limite);
+    limite.tv_sec += delai_s;
+
+    pthread_mutex_lock(&verrou_clients);
+    /* Boucle obligatoire : un réveil peut être « parasite ». */
+    while (nb_clients > 0) {
+        int rc = pthread_cond_timedwait(&cond_sessions, &verrou_clients,
+                                        &limite);
+        if (rc == ETIMEDOUT)
+            break;
+    }
+    unsigned restants = nb_clients;
+    pthread_mutex_unlock(&verrou_clients);
+    return restants;
+}
 
 /* ---- Arrêt propre (bonus) ------------------------------------------------
  * Le gestionnaire de signal ne fait que des opérations « async-signal-safe »
@@ -195,7 +296,7 @@ fin:
 
     struct in_addr ip = ctx->adr.sin_addr;   /* copie avant free()          */
     free(ctx);
-    etat_liberer_place(ip);                  /* décrément sous verrou_clients */
+    liberer_place(ip);                  /* décrément sous verrou_clients */
     return NULL;
 }
 
@@ -331,7 +432,7 @@ int main(int argc, char *argv[])
         c.id_session = prochain_id_session++;
 
         /* ---- EX-04 : check-then-act atomique dans etat.c ---------------- */
-        place_t place = etat_reserver_place(max_clients, max_par_ip,
+        place_t place = reserver_place(max_clients, max_par_ip,
                                             c.adr.sin_addr);
         if (place != PLACE_OK) {
             refuser(&c, place);
@@ -343,7 +444,7 @@ int main(int argc, char *argv[])
         if (ctx == NULL) {
             journaliser("ERROR", &c, "malloc contexte : session refusee");
             close(c.fd);
-            etat_liberer_place(c.adr.sin_addr);
+            liberer_place(c.adr.sin_addr);
             continue;
         }
         *ctx = c;
@@ -357,7 +458,7 @@ int main(int argc, char *argv[])
             envoyer_tout(c.fd, "BUSY\n", 5);
             close(c.fd);
             free(ctx);
-            etat_liberer_place(c.adr.sin_addr);
+            liberer_place(c.adr.sin_addr);
             continue;
         }
         rc = pthread_detach(tid);   /* ressources du thread libérées à sa fin */
@@ -369,10 +470,10 @@ int main(int argc, char *argv[])
     fd_ecoute_signal = -1;
     if (close(srv) < 0)
         perror("close(ecoute)");
-    unsigned actifs = etat_clients_actifs();
+    unsigned actifs = serveur_clients_actifs();
     journaliser("INFO", NULL, "SHUTDOWN : plus d'accept, attente de %u "
                 "session(s)", actifs);
-    unsigned restants = etat_attendre_fin_sessions(DELAI_INACTIVITE_S + 5);
+    unsigned restants = attendre_fin_sessions(DELAI_INACTIVITE_S + 5);
     if (restants > 0)
         journaliser("WARN", NULL, "SHUTDOWN : %u session(s) encore active(s), "
                     "arret force", restants);

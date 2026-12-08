@@ -1,20 +1,29 @@
 # SOC-Collect — Intégration continue
 # Responsable : Marwan
 #
-# Trois jobs indépendants sur Ubuntu 24.04 :
-#   build-test : compilation stricte, tests unitaires, recette complète T1..T10
-#                (dont T8 = 60 s d'inactivité et T10 sous Valgrind)
-#   tsan       : recette sous ThreadSanitizer
-#   asan       : recette sous AddressSanitizer + UndefinedBehaviorSanitizer
+# PHASE ACTUELLE : socle réseau (serveur.c, net_util.c) + stubs temporaires.
+# Les noms des trois jobs sont conservés d'une phase à l'autre ; chaque job
+# vérifie ce qui existe réellement dans le dépôt :
+#   - tests du socle réseau (tests/socle_reseau.sh) : toujours exécutés ;
+#   - tests unitaires (tests/test_protocole.c, Samy), recette T1..T10
+#     (tests/scenario.sh, Joseph), version complète (make complet) :
+#     exécutés dès que les fichiers existent ; sinon l'étape est marquée
+#     NON APPLICABLE dans le résumé du job (annotation visible), jamais PASS.
 # Aucun secret requis ; permissions en lecture seule.
 name: CI
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "refactor/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+# bash -eo pipefail pour chaque étape : dans « commande | tee », un échec
+# de la commande fait échouer l'étape (sans pipefail, tee masquerait l'échec).
+defaults:
+  run:
+    shell: bash
 
 permissions:
   contents: read
@@ -27,7 +36,7 @@ jobs:
   build-test:
     name: Compilation stricte + recette T1..T10 + Valgrind
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -37,23 +46,53 @@ jobs:
           sudo apt-get install -y -qq valgrind netcat-openbsd
 
       - name: Compilation (-Wall -Wextra -Werror -g -pthread)
-        run: make all
+        run: |
+          make all | tee build.log
+          echo "### Modules" >> "$GITHUB_STEP_SUMMARY"
+          grep '^Modules' build.log >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Tests unitaires du protocole
-        run: make unit
+      - name: Tests du socle réseau R01..R14 (dont inactivité 60 s et Valgrind)
+        run: |
+          make test-socle
+          echo "### Socle réseau" >> "$GITHUB_STEP_SUMMARY"
+          grep '^Bilan' tests/socle_resultats.txt >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Recette complète (tests/scenario.sh)
-        run: make test
+      - name: Tests unitaires du protocole (Samy)
+        run: |
+          if [ -f tests/test_protocole.c ]; then
+            make unit
+          else
+            echo "::notice title=NON APPLICABLE::tests/test_protocole.c absent : tests unitaires metier non encore ecrits (Samy)"
+            echo "- Tests unitaires : **NON APPLICABLE** (tests/test_protocole.c absent)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
-      - name: Preuves de recette
+      - name: Recette officielle T1..T10 (Joseph)
+        run: |
+          if [ -f tests/scenario.sh ]; then
+            make test
+          else
+            echo "::notice title=NON APPLICABLE::tests/scenario.sh absent : recette T1..T10 non encore ecrite (Joseph)"
+            echo "- Recette T1..T10 : **NON APPLICABLE** (tests/scenario.sh absent)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Version complète (make complet)
+        run: |
+          if [ -f protocole.c ] && [ -f etat.c ] && [ -f journal.c ] && [ -f client.c ]; then
+            make clean && make complet
+          else
+            echo "::notice title=NON APPLICABLE::modules metier/securite absents : version complete non compilable a cette phase"
+            echo "- Version complète : **NON APPLICABLE** (modules absents, stubs utilisés)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Preuves
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: recette
+          name: preuves
           path: |
+            tests/socle_resultats.txt
             tests/resultats.txt
             tests/valgrind.txt
-            tests/extrait_soc.log
           if-no-files-found: warn
 
   tsan:
@@ -73,20 +112,44 @@ jobs:
       - name: Compatibilité ASLR / TSan
         run: sudo sysctl -w vm.mmap_rnd_bits=28
 
-      - name: Recette sous TSan
-        run: make test-tsan
+      - name: Compilation (make tsan)
+        run: make tsan
+
+      - name: Tests du socle réseau sous TSan
+        env:
+          TSAN_OPTIONS: log_path=${{ github.workspace }}/tsan-rapport
+        run: |
+          SERVEUR="$PWD/serveur_tsan" PORT=7400 bash tests/socle_reseau.sh --rapide --sans-valgrind | tee tsan_socle.txt
+          n=$(cat tsan-rapport.* 2>/dev/null | grep -c 'WARNING: ThreadSanitizer' || true)
+          echo "Rapports ThreadSanitizer : $n" | tee -a tsan_socle.txt
+          echo "### TSan : $(grep '^Bilan' tsan_socle.txt) ; rapports : $n (R11 et R14 non executes sous TSan)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$n" -eq 0 ]
+
+      - name: Recette T1..T10 sous TSan (Joseph)
+        run: |
+          if [ -f tests/scenario.sh ]; then
+            SERVEUR="$PWD/serveur_tsan" PORT=7450 bash tests/scenario.sh --rapide --sans-valgrind
+          else
+            echo "::notice title=NON APPLICABLE::tests/scenario.sh absent : recette sous TSan non applicable a cette phase"
+            echo "- Recette T1..T10 sous TSan : **NON APPLICABLE**" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tsan
-          path: tests/tsan.txt
+          path: |
+            tsan_socle.txt
+            tsan-rapport.*
           if-no-files-found: warn
 
   asan:
     name: AddressSanitizer + UBSan
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
     steps:
       - uses: actions/checkout@v4
 
@@ -95,11 +158,19 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq netcat-openbsd
 
-      - name: Compilation
-        run: make asan client
+      - name: Compilation (make asan)
+        run: make asan
 
-      - name: Recette sous ASan/UBSan
-        env:
-          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
-          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-        run: SERVEUR="$PWD/serveur_asan" PORT=7500 bash tests/scenario.sh --rapide --sans-valgrind
+      - name: Tests du socle réseau sous ASan/UBSan
+        run: |
+          SERVEUR="$PWD/serveur_asan" PORT=7500 bash tests/socle_reseau.sh --rapide --sans-valgrind | tee asan_socle.txt
+          echo "### ASan/UBSan : $(grep '^Bilan' asan_socle.txt) (R11 et R14 non executes sous ASan)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Recette T1..T10 sous ASan/UBSan (Joseph)
+        run: |
+          if [ -f tests/scenario.sh ]; then
+            SERVEUR="$PWD/serveur_asan" PORT=7550 bash tests/scenario.sh --rapide --sans-valgrind
+          else
+            echo "::notice title=NON APPLICABLE::tests/scenario.sh absent : recette sous ASan non applicable a cette phase"
+            echo "- Recette T1..T10 sous ASan/UBSan : **NON APPLICABLE**" >> "$GITHUB_STEP_SUMMARY"
+          fi
