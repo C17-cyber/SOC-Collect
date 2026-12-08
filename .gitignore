@@ -1,0 +1,42 @@
+# ---- Compilation -------------------------------------------------------------
+build/
+*.o
+*.d
+/serveur
+/client
+/serveur_tsan
+/serveur_asan
+
+# ---- Exécution ---------------------------------------------------------------
+# Journal brut produit par le serveur. Les PREUVES de recette sont dans tests/
+# (tests/extrait_soc.log, resultats.txt, valgrind.txt, tsan.txt, capacite.txt)
+# et restent versionnées : seuls les journaux à la racine sont ignorés.
+/soc.log
+/*.log
+core
+core.*
+vgcore.*
+*.tmp
+*.swp
+*~
+
+# ---- Secrets (ne jamais versionner) -----------------------------------------
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*token*
+*secret*
+
+# ---- Systèmes / éditeurs -----------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ---- Sujet de l'enseignant ---------------------------------------------------
+# Le PDF du sujet n'est pas publié par défaut (droits de diffusion non
+# confirmés). Retirer cette ligne seulement avec l'accord de l'enseignant.
+Workshop_Serveur_TCP_Multithread_B3_ESGI_Sujet_V1.pdf

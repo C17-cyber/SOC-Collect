@@ -1,0 +1,6 @@
+# Fins de ligne LF dans le dépôt, même pour les membres sous Windows :
+# un script shell en CRLF ne s'exécute pas sous Linux (bash: $'\r').
+* text=auto eol=lf
+*.sh  text eol=lf
+*.pdf binary
+*.png binary
