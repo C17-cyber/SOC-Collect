@@ -1,5 +1,7 @@
 # Configuration GitHub
 
+> **Restructuration du 2026-12-08** : la version complète (PR #30) a été retirée au profit d'un socle collaboratif ; les tickets réels (#1 à #29) sur GitHub font foi, la section 7 ci-dessous est l'archive de leur préparation initiale.
+>
 > Responsable : **Marwan**. Mise à jour du 2026-12-08 : la description, les topics, les labels (section 4) et les jalons (section 5) ont été **créés** sur GitHub ; les tickets de la section 7 ont servi de base aux Issues réelles. Les permissions n'ont **pas** été modifiées.
 
 ## 1. Audit du dépôt (lecture seule, 2026-12-07)
@@ -277,8 +279,8 @@ git config user.name "Prénom Nom" && git config user.email "<email du compte Gi
 
 # Travail
 git switch feature/<moi>-<sujet>          # branche déjà créée sur GitHub
-git pull --rebase origin main
-# ... modifier, make, make unit, make test-rapide ...
+git fetch origin && git merge origin/main     # jamais de rebase ni de force push sur une branche publiée
+# ... modifier, make, make test-socle-rapide (+ make unit, make test quand ils existent) ...
 git add <mes fichiers>
 git commit -m "feat(...): ..."
 git push -u origin feature/<moi>-<sujet>

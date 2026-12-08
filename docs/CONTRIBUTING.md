@@ -33,12 +33,14 @@ git config --global user.email "adresse-associee-a-votre-compte-github"
 | Branche | Propriétaire | Contenu |
 |---|---|---|
 | `main` | protégée | version intégrée et validée |
-| `feature/marwan-network` | Marwan | `serveur.c`, `net_util.*`, `commun.h`, `Makefile`, CI, README |
-| `feature/samy-protocol` | Samy | `protocole.*`, `etat.*`, `tests/test_protocole.c` |
-| `feature/joseph-security` | Joseph | `journal.*`, `client.c`, `tests/*.sh`, preuves |
+| `feature/marwan-network` | Marwan | `serveur.c`, `net_util.*`, `commun.h`, `Makefile`, `stubs/`, `tests/socle_reseau.sh`, CI, README |
+| `feature/samy-protocol` | Samy | `protocole.c`, `etat.c`, `etat.h`, `tests/test_protocole.c`, `docs/PROTOCOL.md` |
+| `feature/joseph-security` | Joseph | `journal.c`, `client.c`, `tests/scenario.sh`, preuves de recette, `docs/SECURITY.md` |
+
+Les en-têtes partagés (`protocole.h`, `journal.h`, `commun.h`, `net_util.h`) forment le contrat d'interface : toute modification se décide en équipe. Intégration des modules : [INTEGRATION.md](INTEGRATION.md).
 | `fix/<sujet>` | qui corrige | correction ciblée |
 
-Avant de commencer une tâche : `git switch <ma-branche> && git pull --rebase origin main` (sur **sa** branche uniquement, jamais sur `main`).
+Avant de commencer une tâche : `git switch <ma-branche> && git merge origin/main` (sur **sa** branche uniquement ; jamais de force push).
 
 ## 4. Commits
 
@@ -94,4 +96,4 @@ Le relecteur vérifie, en plus de la checklist de la PR :
 
 ## 8. Validation (définition de « terminé »)
 
-Une tâche est terminée quand : le code compile sans avertissement, `make unit` et `make test-rapide` passent, la documentation est à jour (`docs/CONFORMITE.md`), la PR est approuvée et fusionnée.
+Une tâche est terminée quand : le code compile sans avertissement, `make test-socle-rapide` passe (ainsi que `make unit` et `make test` dès qu'ils existent), la documentation est à jour (`docs/CONFORMITE.md`), la PR est approuvée et fusionnée.
