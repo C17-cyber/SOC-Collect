@@ -1,0 +1,105 @@
+# SOC-Collect — Intégration continue
+# Responsable : Marwan
+#
+# Trois jobs indépendants sur Ubuntu 24.04 :
+#   build-test : compilation stricte, tests unitaires, recette complète T1..T10
+#                (dont T8 = 60 s d'inactivité et T10 sous Valgrind)
+#   tsan       : recette sous ThreadSanitizer
+#   asan       : recette sous AddressSanitizer + UndefinedBehaviorSanitizer
+# Aucun secret requis ; permissions en lecture seule.
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Compilation stricte + recette T1..T10 + Valgrind
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq valgrind netcat-openbsd
+
+      - name: Compilation (-Wall -Wextra -Werror -g -pthread)
+        run: make all
+
+      - name: Tests unitaires du protocole
+        run: make unit
+
+      - name: Recette complète (tests/scenario.sh)
+        run: make test
+
+      - name: Preuves de recette
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette
+          path: |
+            tests/resultats.txt
+            tests/valgrind.txt
+            tests/extrait_soc.log
+          if-no-files-found: warn
+
+  tsan:
+    name: ThreadSanitizer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq netcat-openbsd
+
+      # Les runners récents ont vm.mmap_rnd_bits=32, incompatible avec le
+      # TSan de GCC 13 ("unexpected memory mapping"). 28 est la valeur usuelle.
+      - name: Compatibilité ASLR / TSan
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Recette sous TSan
+        run: make test-tsan
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsan
+          path: tests/tsan.txt
+          if-no-files-found: warn
+
+  asan:
+    name: AddressSanitizer + UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq netcat-openbsd
+
+      - name: Compilation
+        run: make asan client
+
+      - name: Recette sous ASan/UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: SERVEUR="$PWD/serveur_asan" PORT=7500 bash tests/scenario.sh --rapide --sans-valgrind
