@@ -1,0 +1,22 @@
+# Sortie Valgrind du test T10 (generee par tests/scenario.sh)
+# Commande : valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes ./serveur 7102 4
+# 20 connexions : 8 nominales, 6 simultanees (dont 2 BUSY), 3 en erreur, 3 coupures brutales
+# Connexions acceptees : 18 ; refus BUSY : 2 ; code de sortie : 0
+# Date : 2026-12-07T17:54:49 ; valgrind-3.22.0
+
+==802== Memcheck, a memory error detector
+==802== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==802== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==802== Command: /src/serveur 7102 4
+==802== 
+==802== 
+==802== FILE DESCRIPTORS: 3 open (3 std) at exit.
+==802== 
+==802== HEAP SUMMARY:
+==802==     in use at exit: 0 bytes in 0 blocks
+==802==   total heap usage: 26 allocs, 26 frees, 6,719 bytes allocated
+==802== 
+==802== All heap blocks were freed -- no leaks are possible
+==802== 
+==802== For lists of detected and suppressed errors, rerun with: -s
+==802== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
