@@ -336,6 +336,18 @@ t10() {
         fuites=$(grep -E 'definitely lost:|indirectly lost:|possibly lost:' "$log" | sed 's/==[0-9]*== *//' | tr '\n' ' ')
     fi
     fds=$(grep -E 'FILE DESCRIPTORS:' "$log" | sed 's/==[0-9]*== *//')
+    # Descripteurs ouverts PAR LE SERVEUR = total - std - herites du parent.
+    # Un environnement (ex. runner GitHub Actions) peut transmettre des
+    # descripteurs au processus lance : Valgrind les marque
+    # "<inherited from parent>" ; ils ne sont ni ouverts ni fuites par le
+    # serveur. Une socket client oubliee apparaitrait comme "AF_INET socket".
+    local fd_total fd_std fd_herites fd_serveur
+    fd_total=$(sed -nE 's/.*FILE DESCRIPTORS: ([0-9]+) open.*/\1/p' "$log")
+    fd_std=$(sed -nE 's/.*FILE DESCRIPTORS: [0-9]+ open \(([0-9]+) std\).*/\1/p' "$log")
+    fd_herites=$(awk '/Open file descriptor [0-9]+:/ { match($0, /descriptor [0-9]+/); n = substr($0, RSTART + 11, RLENGTH - 11) + 0 }
+                      /<inherited from parent>/ && n > 2 { c++ } END { print c + 0 }' "$log")
+    fd_serveur=$(( ${fd_total:-999} - ${fd_std:-0} - fd_herites ))
+    fds="$fds ($fd_herites herite(s) de l'environnement, $fd_serveur ouvert(s) par le serveur)"
     erreurs=$(grep -E 'ERROR SUMMARY:' "$log" | sed 's/==[0-9]*== *//')
 
     {
@@ -351,7 +363,7 @@ t10() {
     OBTENU="$((connexions + refus)) connexions ($connexions acceptees, $refus BUSY) ; fuites : $fuites ; $fds ; $erreurs ; code $rc"
     grep -q 'All heap blocks were freed\|definitely lost: 0 bytes' "$log" \
         && grep -q 'ERROR SUMMARY: 0 errors' "$log" \
-        && grep -Eq 'FILE DESCRIPTORS: ([0-9]+) open \(\1 std\)' "$log" \
+        && [ "$fd_serveur" -eq 0 ] \
         && [ $((connexions + refus)) -eq 20 ] && [ "$rc" -eq 0 ]
 }
 
@@ -602,7 +614,7 @@ echo "Ports     : principal $PORT (max_clients=4), T8 $PORT_T8, T10 $PORT_T10, b
 if [ "$SEULEMENT" = "T10" ]; then
     lancer T10 "Fuites memoire et descripteurs (Valgrind)" \
         "20 connexions sous valgrind --leak-check=full --track-fds=yes, puis SIGINT" \
-        "0 octet perdu, aucun descripteur client reste ouvert" t10
+        "0 octet perdu, aucun descripteur ouvert par le serveur ne reste ouvert" t10
 else
     demarrer_serveur principal "$PORT" 4 || { echo "Serveur principal : demarrage impossible" >&2; exit 2; }
     [ "$RAPIDE" = 1 ] || t8_demarrer
@@ -653,7 +665,7 @@ else
 
     lancer T10 "Fuites memoire et descripteurs (Valgrind)" \
         "20 connexions sous valgrind --leak-check=full --track-fds=yes, puis SIGINT" \
-        "0 octet perdu, aucun descripteur client reste ouvert" t10
+        "0 octet perdu, aucun descripteur ouvert par le serveur ne reste ouvert" t10
 fi
 
 echo "$LIGNE"
