@@ -45,4 +45,10 @@ typedef struct {
     unsigned long      id_session;  /* numéro unique de session           */
 } contexte_client_t;
 
+/*
+ * Nombre de sessions actives, lu sous verrou_clients. Fourni par serveur.c
+ * (Marwan) ; utilisable par le protocole pour le champ actifs= de STATS.
+ */
+unsigned serveur_clients_actifs(void);
+
 #endif /* COMMUN_H */
