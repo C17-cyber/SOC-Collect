@@ -69,7 +69,7 @@
 | Extrait de journal ≥ 30 lignes (connexions, BUSY, erreurs, déconnexions) | `tests/extrait_soc.log` (147 lignes) | Fait |
 | Sortie Valgrind de T10 | `tests/valgrind.txt` | Fait |
 | RAPPORT.md (protocole, menaces + preuves, 3 questions, note d'une page, mesures, risques) | `RAPPORT.md` | Rédigé, **à relire et s'approprier par l'équipe** |
-| Au moins un commit par jalon | historique Git | **À faire par l'équipe** (aucun commit n'a été créé) |
+| Au moins un commit par jalon | historique Git | **Partiel** : le projet a été publié le 2026-12-08 en 12 commits thématiques sur `feature/soc-collect-integration`, à la date réelle de publication. Ils ne correspondent pas à des jalons J0–J5 réalisés à des dates distinctes ; les commits de relecture et de validation des membres suivront (tickets #22 à #26). |
 
 ## Correspondance avec la grille d'évaluation
 
