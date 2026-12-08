@@ -471,14 +471,14 @@ $ ps -o nlwp= -p $(pgrep -x serveur)
 
 ## ▌ Tests et preuves
 
-Tests du **socle réseau** (`tests/socle_reseau.sh`, Marwan) sur la version actuelle, conteneur **Ubuntu 24.04** (gcc 13.3.0, Valgrind 3.22.0) :
+Tests du **socle réseau** (`tests/socle_reseau.sh`, Marwan) sur la version actuelle, exécutés **localement** (conteneur Ubuntu 24.04, gcc 13.3.0, Valgrind 3.22.0) **et dans GitHub Actions** (runner `ubuntu-24.04`, PR #31, 3 jobs verts) :
 
 | Campagne | Résultat | Fichier |
 |---|---|---|
 | `make` (`-Wall -Wextra -Werror`) | **0 avertissement** | — |
-| `make test-socle` (R01–R14) | **14 tests · 14 PASS · 0 FAIL · 0 SKIP** | [tests/socle_resultats.txt](tests/socle_resultats.txt) |
-| Socle sous ThreadSanitizer (local) | **0 rapport** · 12 PASS · 2 SKIP (R11, R14 non exécutés sous sanitizer) | job CI `ThreadSanitizer` |
-| Socle sous ASan + UBSan (local) | **0 rapport** · 12 PASS · 2 SKIP (R11, R14 non exécutés sous sanitizer) | job CI `AddressSanitizer + UBSan` |
+| `make test-socle` (R01–R14, local + CI) | **14 tests · 14 PASS · 0 FAIL · 0 SKIP** | [tests/socle_resultats.txt](tests/socle_resultats.txt) |
+| Socle sous ThreadSanitizer (local + CI) | **0 rapport** · 12 PASS · 2 SKIP (R11, R14 non exécutés sous sanitizer) | job CI `ThreadSanitizer` |
+| Socle sous ASan + UBSan (local + CI) | **0 rapport** · 12 PASS · 2 SKIP (R11, R14 non exécutés sous sanitizer) | job CI `AddressSanitizer + UBSan` |
 | Contre-expérience SIGPIPE | sans protection : serveur **mort** ; avec : vivant | [tests/sigpipe.txt](tests/sigpipe.txt) |
 | Tests unitaires métier (`make unit`) | ⏳ **non applicable** : à écrire par Samy | — |
 | Recette officielle T1..T10 (`make test`) | ⏳ **non applicable** : à écrire par Joseph | — |
