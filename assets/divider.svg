@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="46" viewBox="0 0 1200 46" role="img" aria-label="separateur">
+  <style>
+    .ecg { fill: none; stroke: #ff1f3d; stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: 1400 1400; animation: draw 3.2s linear infinite; }
+    @keyframes draw { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: -1400; } }
+    .base { fill: none; stroke: #ff1f3d; stroke-opacity: .15; stroke-width: 1.2; }
+  </style>
+  <defs><filter id="g" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <path class="base" d="M0,23 L70,23 L80,16 L90,23 L100,23 L106,3 L114,43 L120,23 L150,23 L162,18 L176,23 L200,23 L270,23 L280,16 L290,23 L300,23 L306,3 L314,43 L320,23 L350,23 L362,18 L376,23 L400,23 L470,23 L480,16 L490,23 L500,23 L506,3 L514,43 L520,23 L550,23 L562,18 L576,23 L600,23 L670,23 L680,16 L690,23 L700,23 L706,3 L714,43 L720,23 L750,23 L762,18 L776,23 L800,23 L870,23 L880,16 L890,23 L900,23 L906,3 L914,43 L920,23 L950,23 L962,18 L976,23 L1000,23 L1070,23 L1080,16 L1090,23 L1100,23 L1106,3 L1114,43 L1120,23 L1150,23 L1162,18 L1176,23"/>
+  <path class="ecg" d="M0,23 L70,23 L80,16 L90,23 L100,23 L106,3 L114,43 L120,23 L150,23 L162,18 L176,23 L200,23 L270,23 L280,16 L290,23 L300,23 L306,3 L314,43 L320,23 L350,23 L362,18 L376,23 L400,23 L470,23 L480,16 L490,23 L500,23 L506,3 L514,43 L520,23 L550,23 L562,18 L576,23 L600,23 L670,23 L680,16 L690,23 L700,23 L706,3 L714,43 L720,23 L750,23 L762,18 L776,23 L800,23 L870,23 L880,16 L890,23 L900,23 L906,3 L914,43 L920,23 L950,23 L962,18 L976,23 L1000,23 L1070,23 L1080,16 L1090,23 L1100,23 L1106,3 L1114,43 L1120,23 L1150,23 L1162,18 L1176,23" filter="url(#g)"/>
+</svg>
