@@ -90,9 +90,6 @@ nc_envoyer() {            # données port
     printf '%b' "$1" | timeout 20 nc "${NC_FIN[@]}" "$HOTE" "$2"
 }
 vivant() { kill -0 "$1" 2>/dev/null; }
-fds_serveur() {           # descripteurs hors 0,1,2
-    ls "/proc/$1/fd" 2>/dev/null | awk '$1 > 2' | wc -l
-}
 
 lancer() {                # ID titre attendu fonction
     local id="$1" titre="$2" attendu="$3" fn="$4"
@@ -122,6 +119,12 @@ demarrer_serveur main "$P_MAIN" 4 || { echo "Demarrage impossible :"; journal ma
 nb_threads() { ps -o nlwp= -p "$1" | tr -d ' '; }
 nc_envoyer "" "$P_MAIN" >/dev/null; sleep 0.5
 BASE_THREADS=$(nb_threads "$PID_main")
+# Descripteurs de référence : socket d'écoute + descripteurs éventuellement
+# hérités du processus parent (un runner CI en transmet). R12 exige que la
+# liste au repos soit identique : toute socket client non fermée la change.
+liste_fds() { ls "/proc/$1/fd" 2>/dev/null | awk '$1 > 2' | sort -n | tr '
+' ' '; }
+BASE_FDS=$(liste_fds "$PID_main")
 
 r01() {
     local l; l=$(nc_envoyer "" "$P_MAIN" | head -n 1)
@@ -248,10 +251,10 @@ r11() {
 }
 r12() {
     sleep 0.5
-    local fds; fds=$(fds_serveur "$PID_main")
+    local fds; fds=$(liste_fds "$PID_main")
     local th; th=$(nb_threads "$PID_main")
-    OBTENU="au repos : $fds descripteur(s) hors std (attendu : la socket d'ecoute), $th thread(s) (reference au demarrage : $BASE_THREADS)"
-    [ "$fds" -eq 1 ] && [ "$th" -eq "$BASE_THREADS" ]
+    OBTENU="descripteurs hors std au repos : [ $fds] (reference au demarrage : [ $BASE_FDS]) ; $th thread(s) (reference : $BASE_THREADS)"
+    [ -n "$BASE_FDS" ] && [ "$fds" = "$BASE_FDS" ] && [ "$th" -eq "$BASE_THREADS" ]
 }
 r13() {
     demarrer_serveur arret "$((PORT + 3))" 4 || { OBTENU="demarrage impossible"; return 1; }
@@ -314,7 +317,7 @@ lancer R08 "Limite par IP (bonus)" "BUSY a la 3e connexion" r08
 lancer R09 "Deconnexion brutale type Ctrl+C (EX-12)" "serveur vivant, DISCONNECT journalise" r09
 lancer R10 "EPIPE pendant un envoi (EX-09)" "send errno=32 journalise, serveur vivant" r10
 lancer R11 "Inactivite (EX-10)" "ERR 408 TIMEOUT apres ~60 s" r11
-lancer R12 "Ressources au repos (EX-12)" "1 descripteur (ecoute), threads = repos" r12
+lancer R12 "Ressources au repos (EX-12)" "descripteurs et threads identiques au demarrage" r12
 lancer R13 "Arret propre SIGINT (bonus)" "code 0, STOP journalise" r13
 lancer R14 "Memoire et descripteurs sous Valgrind (EX-12)" "0 fuite, 0 erreur, 0 descripteur ouvert" r14
 kill -INT "$PID_main" 2>/dev/null
