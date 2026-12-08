@@ -1,18 +1,18 @@
 # Contre-experience SIGPIPE (generee par tests/contre_experience_sigpipe.sh)
-# Date : 2026-12-07T17:51:27 ; Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+# Date : 2026-12-08T13:30:28 ; Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
 
 ## 1. Copie SANS protection (MSG_NOSIGNAL -> 0, SIG_IGN -> SIG_DFL)
 net_util.c:25:#define DRAPEAUX_ENVOI 0
 net_util.c:27:#define DRAPEAUX_ENVOI 0
-serveur.c:249:    sa.sa_handler = SIG_DFL;
-  Obtenu      : serveur vivant : non ; send() en echec EPIPE (errno=32) journalises : 0 -> 0 ; STATS ensuite : 
-  Resultat    : FAIL   (4.030 s)
+serveur.c:350:    sa.sa_handler = SIG_DFL;
+  Obtenu      : send() en EPIPE journalise : 0 (100000 lignes) ; serveur MORT
+  Resultat    : FAIL   (1.623 s)
 
 ## 2. Serveur du depot (protections EX-09 actives)
-  Obtenu      : serveur vivant : oui ; send() en echec EPIPE (errno=32) journalises : 0 -> 1 ; STATS ensuite : STATS total=10 info=10 warn=0 crit=0 actifs=1
-  Resultat    : PASS   (4.031 s)
+  Obtenu      : send() en EPIPE journalise : 1 (100000 lignes) ; serveur vivant
+  Resultat    : PASS   (1.629 s)
 
 Lecture : sans protection, le premier send() en EPIPE leve SIGPIPE, dont
-l'action par defaut termine TOUT le processus (toutes les sondes perdues),
-sans meme une ligne de journal. Avec la protection, send() renvoie -1/EPIPE,
-seule la session fautive est fermee.
+l'action par defaut termine TOUT le processus (toutes les sondes perdues).
+Avec la protection, send() renvoie -1/EPIPE et seule la session fautive
+est fermee.

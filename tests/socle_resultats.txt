@@ -1,0 +1,81 @@
+Tests du socle reseau SOC-Collect
+Date        : 2026-12-08T13:29:13
+Systeme     : Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+Compilateur : gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Serveur     : /src/serveur 
+Modules     : protocole=stub journal=stub
+------------------------------------------------------------------------
+[R01] Banniere (EX-05)
+  Attendu     : HELLO SOC-Collect v1
+  Obtenu      : HELLO SOC-Collect v1
+  Resultat    : PASS   (0.007 s)
+
+[R02] Arguments du serveur (EX-01)
+  Attendu     : code 1 pour chaque argument invalide
+  Obtenu      : 8/8 arguments invalides refuses avec le code 1
+  Resultat    : PASS   (0.041 s)
+
+[R03] Appel du contrat traiter_commande
+  Attendu     : 1 reponse par ligne
+  Obtenu      : 1 ligne(s) de reponse pour 1 ligne envoyee
+  Resultat    : PASS   (0.007 s)
+
+[R04] Flux TCP : fragmentation et regroupement (EX-06)
+  Attendu     : 1, 3 et 1 reponses
+  Obtenu      : coupee en 2 : 1 reponse ; 3 lignes groupees : 3 reponses ; 4 morceaux : 1 reponse
+  Resultat    : PASS   (5.232 s)
+
+[R05] Lignes trop longues et resynchronisation (EX-07)
+  Attendu     : ERR 413 puis la ligne suivante est traitee
+  Obtenu      : 1 000 octets : "ERR 413 LINE_TOO_LONG" puis 1 reponse ; 100 000 octets : "ERR 413 LINE_TOO_LONG" puis 1 reponse
+  Resultat    : PASS   (0.036 s)
+
+[R06] 3 depassements : fermeture (EX-07)
+  Attendu     : 3 x ERR 413 puis fermeture
+  Obtenu      : 3 x ERR 413, 0 reponse apres le 3e depassement (connexion fermee)
+  Resultat    : PASS   (0.018 s)
+
+[R07] MAX_CLIENTS, BUSY, threads (EX-03, EX-04)
+  Attendu     : repos + 4 threads, 2 BUSY, retour au repos
+  Obtenu      : 4 sessions : 5 threads (repos : 1) ; BUSY recus : 2/2 ; apres fermeture : 1 thread(s) ; nouvelle connexion : "HELLO SOC-Collect v1"
+  Resultat    : PASS   (0.346 s)
+
+[R08] Limite par IP (bonus)
+  Attendu     : BUSY a la 3e connexion
+  Obtenu      : 3e connexion depuis 127.0.0.1 avec max_par_ip=2 : "BUSY"
+  Resultat    : PASS   (0.018 s)
+
+[R09] Deconnexion brutale type Ctrl+C (EX-12)
+  Attendu     : serveur vivant, DISCONNECT journalise
+  Obtenu      : nc interrompu par SIGINT ; DISCONNECT +1 ; serveur vivant
+  Resultat    : PASS   (0.513 s)
+
+[R10] EPIPE pendant un envoi (EX-09)
+  Attendu     : send errno=32 journalise, serveur vivant
+  Obtenu      : send() en EPIPE journalise : 1 (100000 lignes) ; serveur vivant
+  Resultat    : PASS   (1.632 s)
+
+[R11] Inactivite (EX-10)
+  Attendu     : ERR 408 TIMEOUT apres ~60 s
+  Obtenu      : "ERR 408 TIMEOUT" apres 61.2 s
+  Resultat    : PASS   (61.210 s)
+
+[R12] Ressources au repos (EX-12)
+  Attendu     : 1 descripteur (ecoute), threads = repos
+  Obtenu      : au repos : 1 descripteur(s) hors std (attendu : la socket d'ecoute), 1 thread(s) (reference au demarrage : 1)
+  Resultat    : PASS   (0.511 s)
+
+[R13] Arret propre SIGINT (bonus)
+  Attendu     : code 0, STOP journalise
+  Obtenu      : code de sortie 0 ; STOP journalise : 1
+  Resultat    : PASS   (0.019 s)
+
+[R14] Memoire et descripteurs sous Valgrind (EX-12)
+  Attendu     : 0 fuite, 0 erreur, 0 descripteur ouvert
+  Obtenu      : 16 allocs, 16 frees ; All heap blocks were freed ; 0 descripteur(s) ouvert(s) par le serveur (0 herite(s)) ; ERROR SUMMARY: 0 errors ; code 0
+  Resultat    : PASS   (4.554 s)
+
+------------------------------------------------------------------------
+Bilan : 14 tests  |  PASS 14  |  FAIL 0  |  SKIP 0
+tests/socle_reseau.sh: line 49:   184 Killed                  ( cd "$dir" && exec "${PREFIXE[@]}" "${PREFIXE_FIXE[@]}" "$SERVEUR" "$@" ) < /dev/null > "$dir/stdout.log" 2> "$dir/stderr.log" 9>&-
+tests/socle_reseau.sh: line 49:   225 Killed                  ( cd "$dir" && exec "${PREFIXE[@]}" "${PREFIXE_FIXE[@]}" "$SERVEUR" "$@" ) < /dev/null > "$dir/stdout.log" 2> "$dir/stderr.log" 9>&-
