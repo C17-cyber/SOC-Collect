@@ -3,39 +3,70 @@
 #  Responsable : Marwan
 #
 #  Options imposées par le sujet : gcc -Wall -Wextra -Werror -g -pthread
-#  Chaque variante (normale, TSan, ASan) compile ses objets dans son propre
-#  dossier : on ne mélange jamais des .o compilés avec des options
-#  incompatibles, et TSan n'est jamais combiné avec ASan.
+#
+#  DÉVELOPPEMENT PROGRESSIF : pour chaque module de l'équipe, le Makefile
+#  compile le fichier réel s'il existe à la racine, sinon le stub temporaire
+#  de stubs/. Ajouter protocole.c + etat.c (Samy) ou journal.c (Joseph)
+#  suffit : aucune modification du Makefile n'est nécessaire.
+#    make           -> socle, avec les stubs des modules absents
+#    make complet   -> exige TOUS les modules réels (échoue sinon)
+#  Chaque variante (normale, TSan, ASan) compile dans son propre dossier.
 # =============================================================================
 
-# bash + pipefail : dans « scenario.sh | tee », un échec du scénario doit
-# faire échouer make (et donc la CI), pas être masqué par le succès de tee.
+# bash + pipefail : dans « script | tee », un échec doit faire échouer make.
 SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
 CC      := gcc
-CFLAGS  := -Wall -Wextra -Werror -g -pthread
+CFLAGS  := -Wall -Wextra -Werror -g -pthread -I.
 DEPFLAGS = -MMD -MP          # dépendances .h générées automatiquement
 LDFLAGS := -pthread
 
 TSAN_FLAGS := -fsanitize=thread -O1 -fno-omit-frame-pointer
 ASAN_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
 
-SRC_SERVEUR := serveur.c net_util.c protocole.c etat.c journal.c
+# ---- Choix réel / stub ------------------------------------------------------
+# Samy : protocole.c et etat.c vont ensemble (protocole.c utilise etat.c).
+ifneq ($(wildcard protocole.c),)
+  SRC_METIER := protocole.c $(wildcard etat.c)
+else
+  SRC_METIER := stubs/protocole_stub.c
+endif
+# Joseph : journal.c
+ifneq ($(wildcard journal.c),)
+  SRC_JOURNAL := journal.c
+else
+  SRC_JOURNAL := stubs/journal_stub.c
+endif
+MODULES_REELS := protocole.c etat.c journal.c client.c
+MODULES_ABSENTS := $(filter-out $(wildcard $(MODULES_REELS)),$(MODULES_REELS))
+
+SRC_SERVEUR := serveur.c net_util.c $(SRC_METIER) $(SRC_JOURNAL)
 SRC_CLIENT  := client.c net_util.c
-SRC_UNIT    := tests/test_protocole.c protocole.c etat.c journal.c
 
 OBJ_SERVEUR      := $(SRC_SERVEUR:%.c=build/%.o)
 OBJ_CLIENT       := $(SRC_CLIENT:%.c=build/%.o)
-OBJ_UNIT         := $(SRC_UNIT:%.c=build/%.o)
 OBJ_SERVEUR_TSAN := $(SRC_SERVEUR:%.c=build/tsan/%.o)
 OBJ_SERVEUR_ASAN := $(SRC_SERVEUR:%.c=build/asan/%.o)
 
-.PHONY: all clean tsan asan test test-rapide test-tsan unit valgrind \
-        capacite sigpipe help
+# Le client (Joseph) n'est compilé que lorsqu'il existe.
+CIBLES_ALL := serveur $(if $(wildcard client.c),client)
 
-## all        : compile ./serveur et ./client (cible par défaut)
-all: serveur client
+.PHONY: all complet etat-modules clean tsan asan test-socle test-socle-rapide \
+        unit test sigpipe capacite help
+
+## all              : compile ./serveur (+ ./client s'il existe), stubs si besoin
+all: etat-modules $(CIBLES_ALL)
+
+## etat-modules     : indique, pour chaque module, réel ou stub
+etat-modules:
+	@echo "Modules : protocole=$(if $(wildcard protocole.c),reel,STUB) etat=$(if $(wildcard etat.c),reel,absent) journal=$(if $(wildcard journal.c),reel,STUB) client=$(if $(wildcard client.c),reel,absent)"
+
+## complet          : version finale, échoue si un module réel manque
+complet:
+	@if [ -n "$(MODULES_ABSENTS)" ]; then \
+	    echo "Version complete impossible : modules absents : $(MODULES_ABSENTS)"; exit 1; fi
+	$(MAKE) all
 
 serveur: $(OBJ_SERVEUR)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
@@ -47,7 +78,7 @@ build/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
 
-## tsan       : compile ./serveur_tsan avec ThreadSanitizer (-fsanitize=thread)
+## tsan             : compile ./serveur_tsan avec ThreadSanitizer
 tsan: serveur_tsan
 
 serveur_tsan: $(OBJ_SERVEUR_TSAN)
@@ -57,7 +88,7 @@ build/tsan/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(TSAN_FLAGS) $(DEPFLAGS) -c $< -o $@
 
-## asan       : compile ./serveur_asan avec AddressSanitizer + UBSan
+## asan             : compile ./serveur_asan avec AddressSanitizer + UBSan
 asan: serveur_asan
 
 serveur_asan: $(OBJ_SERVEUR_ASAN)
@@ -67,44 +98,47 @@ build/asan/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(ASAN_FLAGS) $(DEPFLAGS) -c $< -o $@
 
-## unit       : tests unitaires du protocole, sans réseau
-unit: build/test_protocole
+## test-socle       : tests du socle réseau R01..R14 -> tests/socle_resultats.txt
+test-socle: all
+	bash tests/socle_reseau.sh 2>&1 | tee tests/socle_resultats.txt
+
+## test-socle-rapide: idem sans le test d'inactivité de 60 s (R11 en SKIP)
+test-socle-rapide: all
+	bash tests/socle_reseau.sh --rapide
+
+## unit             : tests unitaires métier hors réseau (tests/test_protocole.c, Samy)
+#  Lie le test avec les modules métier et le journal (réel ou stub), sans
+#  serveur.c : le programme de test fournit lui-même serveur_clients_actifs().
+unit:
+	@if [ ! -f tests/test_protocole.c ]; then \
+	    echo "tests/test_protocole.c absent : tests unitaires a ecrire (Samy)"; exit 1; fi
+	$(MAKE) build/test_protocole
 	./build/test_protocole
 
-build/test_protocole: $(OBJ_UNIT)
+build/test_protocole: build/tests/test_protocole.o $(SRC_METIER:%.c=build/%.o) $(SRC_JOURNAL:%.c=build/%.o)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
-## test       : recette complète T1..T10 (+ tests complémentaires) -> tests/resultats.txt
-test: all unit
+## test             : recette officielle T1..T10 (tests/scenario.sh, Joseph)
+test: all
+	@if [ ! -f tests/scenario.sh ]; then \
+	    echo "tests/scenario.sh absent : recette T1..T10 a ecrire (Joseph)"; exit 1; fi
 	bash tests/scenario.sh 2>&1 | tee tests/resultats.txt
 
-## test-rapide: recette sans le test d'inactivité de 60 s (T8 en SKIP)
-test-rapide: all
-	bash tests/scenario.sh --rapide
-
-## test-tsan  : recette rapide sur ./serveur_tsan -> tests/tsan.txt
-test-tsan: tsan client
-	bash tests/tsan.sh 2>&1 | tee tests/tsan.txt
-
-## valgrind   : test T10 seul (20 connexions sous Valgrind) -> tests/valgrind.txt
-valgrind: all
-	bash tests/scenario.sh --seulement T10
-
-## capacite   : mesures de capacité 4 / 50 / 200 clients -> tests/capacite.txt
-capacite: all
-	bash tests/capacite.sh 2>&1 | tee tests/capacite.txt
-
-## sigpipe    : contre-expérience EX-09 (serveur sans protection) -> tests/sigpipe.txt
+## sigpipe          : contre-expérience EX-09 (serveur sans protection) -> tests/sigpipe.txt
 sigpipe: all
 	bash tests/contre_experience_sigpipe.sh 2>&1 | tee tests/sigpipe.txt
 
-## clean      : supprime binaires et objets
+## capacite         : mesures de capacité 4 / 50 / 200 clients -> tests/capacite.txt
+capacite: all
+	bash tests/capacite.sh 2>&1 | tee tests/capacite.txt
+
+## clean            : supprime binaires et objets
 clean:
 	rm -rf build serveur client serveur_tsan serveur_asan
 
-## help       : affiche cette aide
+## help             : affiche cette aide
 help:
 	@grep -E '^## ' Makefile | sed 's/^## /  make /'
 
--include $(OBJ_SERVEUR:.o=.d) $(OBJ_CLIENT:.o=.d) $(OBJ_UNIT:.o=.d) \
+-include $(OBJ_SERVEUR:.o=.d) $(OBJ_CLIENT:.o=.d) build/tests/test_protocole.d \
          $(OBJ_SERVEUR_TSAN:.o=.d) $(OBJ_SERVEUR_ASAN:.o=.d)
