@@ -43,6 +43,17 @@ Quand `make complet` passe et que la recette est verte, une PR d'intégration (M
 2. retire du Makefile le choix réel/stub (les sources deviennent fixes) et la cible `etat-modules` ;
 3. met à jour README, CONFORMITE et RAPPORT avec les résultats de la version complète.
 
+## 4 bis. Retrait des stubs — réalisé (PR `feature/samy-protocol`)
+
+Les trois modules réels (`protocole.c` + `etat.c`, `journal.c`, `client.c`) ont été validés ensemble (`make complet`, `make unit`, `make test-socle`, `make test`, TSan, ASan/UBSan, Valgrind) avant le retrait. Dans la même PR, sur demande de Marwan :
+
+1. `stubs/` est supprimé ;
+2. les sources du Makefile sont fixes (`SRC_METIER := protocole.c etat.c`, `SRC_JOURNAL := journal.c`) ;
+3. la cible `etat-modules` est **conservée** : sa ligne `Modules : protocole=reel etat=reel journal=reel client=reel` est vérifiée par la CI et sert de preuve dans le journal de compilation ;
+4. README, CONFORMITE et RAPPORT donnent les résultats de la version complète.
+
+Les sections 1 à 4 ci-dessus décrivent la phase de développement progressif, conservée pour l'historique.
+
 ## 5. Ce que la CI vérifie à chaque phase
 
 | Étape | Aujourd'hui | Quand le fichier existe |

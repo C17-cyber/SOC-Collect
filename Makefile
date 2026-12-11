@@ -4,12 +4,10 @@
 #
 #  Options imposées par le sujet : gcc -Wall -Wextra -Werror -g -pthread
 #
-#  DÉVELOPPEMENT PROGRESSIF : pour chaque module de l'équipe, le Makefile
-#  compile le fichier réel s'il existe à la racine, sinon le stub temporaire
-#  de stubs/. Ajouter protocole.c + etat.c (Samy) ou journal.c (Joseph)
-#  suffit : aucune modification du Makefile n'est nécessaire.
-#    make           -> socle, avec les stubs des modules absents
-#    make complet   -> exige TOUS les modules réels (échoue sinon)
+#  VERSION COMPLÈTE : tous les modules réels sont compilés (les stubs du
+#  développement progressif ont été retirés, voir docs/INTEGRATION.md).
+#    make           -> ./serveur et ./client
+#    make complet   -> vérifie que tous les modules réels sont présents
 #  Chaque variante (normale, TSan, ASan) compile dans son propre dossier.
 # =============================================================================
 
@@ -25,19 +23,13 @@ LDFLAGS := -pthread
 TSAN_FLAGS := -fsanitize=thread -O1 -fno-omit-frame-pointer
 ASAN_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
 
-# ---- Choix réel / stub ------------------------------------------------------
+# ---- Modules ------------------------------------------------------------------
+# Version complète : les stubs temporaires (stubs/) ont été retirés une fois
+# protocole.c, etat.c et journal.c disponibles et validés (docs/INTEGRATION.md).
 # Samy : protocole.c et etat.c vont ensemble (protocole.c utilise etat.c).
-ifneq ($(wildcard protocole.c),)
-  SRC_METIER := protocole.c $(wildcard etat.c)
-else
-  SRC_METIER := stubs/protocole_stub.c
-endif
+SRC_METIER  := protocole.c etat.c
 # Joseph : journal.c
-ifneq ($(wildcard journal.c),)
-  SRC_JOURNAL := journal.c
-else
-  SRC_JOURNAL := stubs/journal_stub.c
-endif
+SRC_JOURNAL := journal.c
 MODULES_REELS := protocole.c etat.c journal.c client.c
 MODULES_ABSENTS := $(filter-out $(wildcard $(MODULES_REELS)),$(MODULES_REELS))
 
@@ -53,7 +45,7 @@ OBJ_SERVEUR_ASAN := $(SRC_SERVEUR:%.c=build/asan/%.o)
 CIBLES_ALL := serveur $(if $(wildcard client.c),client)
 
 .PHONY: all complet etat-modules clean tsan asan test-socle test-socle-rapide \
-        unit test test-journal test-journal-tsan test-journal-asan \
+        unit unit-tsan unit-asan test test-journal test-journal-tsan test-journal-asan \
         sigpipe capacite help
 
 ## all              : compile ./serveur (+ ./client s'il existe), stubs si besoin
@@ -115,9 +107,30 @@ unit:
 	    echo "tests/test_protocole.c absent : tests unitaires a ecrire (Samy)"; exit 1; fi
 	$(MAKE) build/test_protocole
 	./build/test_protocole
+	@if command -v valgrind >/dev/null; then \
+	    echo "valgrind --leak-check=full --track-fds=yes ./build/test_protocole"; \
+	    valgrind -q --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all \
+	        --track-fds=yes --error-exitcode=1 ./build/test_protocole; \
+	else echo "valgrind absent : passage Valgrind de unit NON EXECUTE"; fi
+
+## unit-tsan        : tests unitaires métier sous ThreadSanitizer
+unit-tsan: build/tsan/test_protocole
+	TSAN_OPTIONS="halt_on_error=1 $${TSAN_OPTIONS:-}" ./build/tsan/test_protocole
+
+## unit-asan        : tests unitaires métier sous AddressSanitizer + UBSan
+unit-asan: build/asan/test_protocole
+	ASAN_OPTIONS="detect_leaks=1:abort_on_error=1:$${ASAN_OPTIONS:-}" \
+	UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1:$${UBSAN_OPTIONS:-}" \
+	    ./build/asan/test_protocole
 
 build/test_protocole: build/tests/test_protocole.o $(SRC_METIER:%.c=build/%.o) $(SRC_JOURNAL:%.c=build/%.o)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+build/tsan/test_protocole: build/tsan/tests/test_protocole.o $(SRC_METIER:%.c=build/tsan/%.o) $(SRC_JOURNAL:%.c=build/tsan/%.o)
+	$(CC) $(CFLAGS) $(TSAN_FLAGS) -o $@ $^ $(LDFLAGS)
+
+build/asan/test_protocole: build/asan/tests/test_protocole.o $(SRC_METIER:%.c=build/asan/%.o) $(SRC_JOURNAL:%.c=build/asan/%.o)
+	$(CC) $(CFLAGS) $(ASAN_FLAGS) -o $@ $^ $(LDFLAGS)
 
 ## test-journal     : tests unitaires du journal (tests/test_journal.c, Joseph), puis sous Valgrind
 #  Lie le test avec journal.c seul (sans réseau). Valgrind est obligatoire
@@ -173,4 +186,5 @@ help:
 
 -include $(OBJ_SERVEUR:.o=.d) $(OBJ_CLIENT:.o=.d) build/tests/test_protocole.d \
          build/tests/test_journal.d build/tsan/tests/test_journal.d build/asan/tests/test_journal.d \
+         build/tsan/tests/test_protocole.d build/asan/tests/test_protocole.d \
          $(OBJ_SERVEUR_TSAN:.o=.d) $(OBJ_SERVEUR_ASAN:.o=.d)

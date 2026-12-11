@@ -1,6 +1,6 @@
 # Architecture de SOC-Collect
 
-> Responsable : **Marwan**. Ce document décrit le **socle réseau** (disponible) et les **points de jonction** avec les modules de Samy et Joseph (à développer). La conception interne de `etat.c` et `journal.c` appartient à leurs responsables, qui complètent les sections 6 et 7.
+> Responsable : **Marwan**. Ce document décrit le **socle réseau** (disponible) et les **points de jonction** avec les modules de Samy et Joseph (disponibles). La conception interne de `etat.c` (section 6) et de `journal.c` (section 7) est décrite par leurs responsables.
 
 ## 1. Vue d'ensemble
 
@@ -25,7 +25,7 @@ flowchart LR
     M & T1 & T2 & Tn & P --> J
 ```
 
-Tant que `protocole.c` et `journal.c` n'existent pas, `stubs/protocole_stub.c` et `stubs/journal_stub.c` les remplacent (voir [INTEGRATION.md](INTEGRATION.md)).
+Tous les modules réels sont présents ; les stubs du développement progressif ont été retirés (voir [INTEGRATION.md](INTEGRATION.md)).
 
 ## 2. Découpage en modules (sujet, 2.1)
 
@@ -35,8 +35,8 @@ Tant que `protocole.c` et `journal.c` n'existent pas, `stubs/protocole_stub.c` e
 | `serveur.c` | `main`, socket d'écoute, `accept`, **contrôle de MAX_CLIENTS**, threads, signaux | Marwan | ✅ |
 | `net_util.c/.h` | `lire_ligne`, `envoyer_tout`, `repondre` : tout le flux TCP | Marwan | ✅ |
 | `protocole.h` | contrat `traiter_commande()` (imposé par le sujet) | interface | ✅ |
-| `protocole.c` | analyse d'une ligne, commandes métier | Samy | 🛠️ |
-| `etat.c/.h` | état partagé du thème, ses mutex, ses fonctions d'accès | Samy | 🛠️ |
+| `protocole.c` | analyse d'une ligne, commandes métier | Samy | ✅ |
+| `etat.c/.h` | état partagé du thème, ses mutex, ses fonctions d'accès | Samy | ✅ |
 | `journal.h` | contrat `journal_ouvrir`, `journal_fermer`, `journaliser` | interface | ✅ |
 | `journal.c` | journalisation thread-safe | Joseph | ✅ |
 | `client.c` | client interactif, mode `-frag` | Joseph | ✅ |
@@ -85,10 +85,10 @@ stateDiagram-v2
 | Mutex | Fichier | Protège | Responsable |
 |---|---|---|---|
 | `verrou_clients` (+ `cond_sessions`) | `serveur.c` | `nb_clients`, `table_ip` | Marwan ✅ |
-| verrou(s) de l'état métier | `etat.c` | à définir | Samy 🛠️ |
+| `verrou_etat` | `etat.c` | dernier identifiant, compteurs par niveau, historique des 10 dernières alertes | Samy ✅ |
 | `g_mutex` (verrou du journal) | `journal.c` | `g_fichier`, `g_echecs_fichier`, l'écriture d'une ligne (fichier + stderr) | Joseph ✅ |
 
-Règles du socle : chaque fonction de places prend `verrou_clients`, modifie la mémoire, puis le relâche ; aucun appel bloquant, aucun `journaliser()` et aucun autre verrou sous `verrou_clients`. L'**ordre global des verrous** (EX-14) est à rédiger par Samy en tête de `etat.h`, en tenant compte de `verrou_clients` et du verrou du journal.
+Règles du socle : chaque fonction de places prend `verrou_clients`, modifie la mémoire, puis le relâche ; aucun appel bloquant, aucun `journaliser()` et aucun autre verrou sous `verrou_clients`. **Ordre global des verrous** (EX-14, en tête de `etat.h`) : `verrou_clients` → `verrou_etat` → `g_mutex`. Aucun chemin ne tient deux verrous en même temps : sous `verrou_etat`, uniquement des copies en mémoire ; `protocole.c` appelle `journaliser()` et `serveur_clients_actifs()` après l'avoir relâché. Interface de `etat.h` : `etat_enregistrer_alerte()` (id + compteur + historique en une section critique), `etat_lire_compteurs()` (instantané cohérent), `etat_dernieres_alertes()` (bonus `LAST`), `etat_nom_niveau()`.
 
 ## 7. Journalisation
 

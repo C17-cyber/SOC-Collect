@@ -145,6 +145,14 @@ jobs:
             echo "::notice title=NON APPLICABLE::journal.c ou tests/test_journal.c absent (Joseph)"
           fi
 
+      - name: Tests unitaires du protocole sous TSan (Samy)
+        run: |
+          if [ -f tests/test_protocole.c ]; then
+            make unit-tsan
+          else
+            echo "::notice title=NON APPLICABLE::tests/test_protocole.c absent (Samy)"
+          fi
+
       - name: Recette T1..T10 sous TSan (Joseph)
         run: |
           if [ -f tests/scenario.sh ]; then
@@ -192,6 +200,14 @@ jobs:
             make test-journal-asan
           else
             echo "::notice title=NON APPLICABLE::journal.c ou tests/test_journal.c absent (Joseph)"
+          fi
+
+      - name: Tests unitaires du protocole sous ASan/UBSan (Samy)
+        run: |
+          if [ -f tests/test_protocole.c ]; then
+            make unit-asan
+          else
+            echo "::notice title=NON APPLICABLE::tests/test_protocole.c absent (Samy)"
           fi
 
       - name: Recette T1..T10 sous ASan/UBSan (Joseph)

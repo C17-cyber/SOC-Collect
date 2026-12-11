@@ -204,7 +204,9 @@ t6() {
         attendre_compte 'DISCONNECT' sat 8; sleep 0.3
         actifs=$(nc_envoyer "STATS\n" "$p" | sed -n 2p | grep -oE 'actifs=[0-9]+')
     fi
-    kill "${pids[@]}" 2>/dev/null; wait "${pids[@]}" 2>/dev/null
+    # pids peut être vide ici (branche protocole réel) : « wait » sans
+    # argument attendrait TOUS les processus, serveurs de test compris.
+    if [ "${#pids[@]}" -gt 0 ]; then kill "${pids[@]}" 2>/dev/null; wait "${pids[@]}" 2>/dev/null; fi
     OBTENU="BUSY recus : $busy/2 ; threads pendant la saturation : $threads (repos $BASE_THREADS + 4) ; apres fermeture, 4 nouvelles sessions acceptees : $hello/4 ${actifs:+; STATS $actifs}"
     [ "$busy" -eq 2 ] && [ "$threads" -le $((BASE_THREADS + 4)) ] && [ "$hello" -eq 4 ] \
         && { [ "$PROTO" = stub ] || [ "$actifs" = "actifs=1" ]; }

@@ -34,7 +34,7 @@ Enseignant : **F. TCHENAR** · Thème **A — SOC-Collect**
 <img src="assets/divider.svg" width="100%" alt=""/>
 
 > [!IMPORTANT]
-> **Projet en cours de développement collaboratif.** La version actuelle de `main` contient le **socle réseau** (Marwan) et les **interfaces communes**. Le protocole métier (Samy) et la journalisation, le client et la recette (Joseph) sont **en cours de développement** par leurs responsables ; des stubs temporaires (`stubs/`) permettent de compiler et de tester le socle en attendant. Voir [État d'avancement](#-état-davancement).
+> **Version complète intégrée.** `main` + la PR du protocole contiennent tous les modules réels : socle réseau (Marwan), protocole métier et état partagé (`protocole.c`, `etat.c` — périmètre de Samy, écrit avec assistance IA, voir [RAPPORT.md](RAPPORT.md)), journalisation, client et recette (Joseph). Les stubs temporaires ont été retirés. Voir [État d'avancement](#-état-davancement).
 
 > [!NOTE]
 > **Projet pédagogique.** SOC-Collect démontre la programmation réseau concurrente et sécurisée en C. Il **n'est pas prêt pour la production** : pas de TLS, pas d'authentification des sondes, pas d'intégrité cryptographique des alertes. Voir [Limites connues](#-limites-connues).
@@ -91,10 +91,10 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 |---|---|:-:|---|
 | 🛰️ **Socle réseau** : socket, threads, `MAX_CLIENTS` / `BUSY`, flux TCP, `ERR 413`, SIGPIPE, inactivité, arrêt propre, limite par IP | Marwan | ✅ **Disponible** | `serveur.c`, `net_util.*`, `commun.h` |
 | 🧩 **Interfaces communes** : `traiter_commande`, `journaliser`, `serveur_clients_actifs` | Équipe | ✅ Fixées | `protocole.h`, `journal.h`, `commun.h` |
-| 📡 **Protocole métier** : `ALERT`, `STATS`, `QUIT`, état partagé, mutex, `LAST` (bonus) | Samy | 🛠️ **À développer** | `protocole.c`, `etat.c/.h` (stub temporaire) |
+| 📡 **Protocole métier** : `ALERT`, `STATS`, `QUIT`, état partagé, mutex, `LAST` (bonus) | Samy | 🔍 **En revue** (PR feature/samy-protocol) | `protocole.c`, `etat.c/.h`, `tests/test_protocole.c` |
 | 🛡️ **Journalisation thread-safe** et **client** interactif / fragmenté | Joseph | ✅ **Disponible** (PR #32) | `journal.c`, `client.c`, `tests/test_journal.c` |
-| 🧪 **Recette officielle** T1..T10, Valgrind, TSan | Joseph | ✅ **Écrite** (T2, T3, T4, T7, M1 en attente du protocole) | `tests/scenario.sh` |
-| 📊 **Mesures de capacité** sur la version complète | Marwan | ⏳ À refaire | `tests/capacite.sh` |
+| 🧪 **Recette officielle** T1..T10, Valgrind, TSan | Joseph | ✅ **Complète** (T1..T10, S1..S4, M1, C1..C4) | `tests/scenario.sh` |
+| 📊 **Mesures de capacité** sur la version complète | Marwan | ✅ Mesurées ([tests/capacite.txt](tests/capacite.txt)) | `tests/capacite.sh` |
 | 📝 **Rapport final** et note DSI | Équipe | ✍️ **En préparation** | [RAPPORT.md](RAPPORT.md) |
 
 > [!WARNING]
@@ -105,7 +105,7 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 | # | Objectif du workshop | Où le voir |
 |:-:|---|---|
 | 1 | Serveur TCP concurrent, un thread par client, limite `MAX_CLIENTS`, refus explicite `BUSY` | `serveur.c`, test R07 |
-| 2 | État partagé protégé par `pthread_mutex_t`, sans condition de course ni interblocage | `etat.c`, `etat.h` (Samy, à développer) |
+| 2 | État partagé protégé par `pthread_mutex_t`, sans condition de course ni interblocage | `etat.c`, `etat.h` (Samy), tests P12, P13, T7 |
 | 3 | TCP traité comme un flux : lignes délimitées par `\n`, lecture bornée, envoi complet | `net_util.c`, tests R04, R05 |
 | 4 | Éprouver le serveur comme un attaquant | `tests/scenario.sh` (Joseph) |
 | 5 | Défendre l'architecture devant un décideur | [RAPPORT.md](RAPPORT.md), note DSI |
@@ -130,7 +130,7 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 </tr>
 <tr>
 <td align="center">✅ socle disponible</td>
-<td align="center">🛠️ à développer</td>
+<td align="center">🔍 protocole, état, tests (en revue)</td>
 <td align="center">✅ journal, client, recette</td>
 </tr>
 <tr>
@@ -176,20 +176,20 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 
 </td><td width="50%" valign="top">
 
-**À développer**
+**Modules métier**
 
-- 🛠️ `ALERT`, `STATS`, `QUIT`, identifiants uniques, compteurs — **Samy**
-- 🛠️ État partagé, mutex métier, ordre des verrous (EX-13, EX-14) — **Samy**
-- 🛠️ Analyse stricte des arguments (EX-11) — **Samy**
+- ✅ `ALERT`, `STATS`, `QUIT`, identifiants uniques, compteurs — **Samy**
+- ✅ État partagé, mutex métier, ordre des verrous (EX-13, EX-14) — **Samy**
+- ✅ Analyse stricte des arguments (EX-11) — **Samy**
 - ⭐ `LAST <k>` (bonus) — **Samy**
 - ✅ Journal thread-safe, neutralisé, `soc.log` (EX-15) — **Joseph**
 - ✅ Client interactif + mode `-frag <n>` (EX-16, EX-17) — **Joseph**
-- ✅ Recette T1..T10, Valgrind, TSan — **Joseph** (tests métier en attente du protocole)
+- ✅ Recette T1..T10, Valgrind, TSan — **Joseph**
 
 **Outillage en place**
 
 - 🧪 Tests du socle réseau R01..R14 (`make test-socle`)
-- 🔁 Remplacement automatique des stubs par les modules réels
+- 🧪 Tests unitaires métier P00..P13 (`make unit`, `unit-tsan`, `unit-asan`)
 - 🐳 Environnement Docker identique à la CI
 
 </td></tr>
@@ -239,7 +239,7 @@ flowchart LR
     PROTO --> ET & JO
 ```
 
-Les nœuds marqués Samy et Joseph sont remplacés, en attendant, par `stubs/protocole_stub.c` (répond `ERR 501 NOT_IMPLEMENTED`) et `stubs/journal_stub.c` (écrit sur stderr).
+Tous les nœuds sont des modules réels ; les stubs du développement progressif ont été retirés.
 </details>
 
 <details>
@@ -283,7 +283,7 @@ sequenceDiagram
     T->>S: BYE
     T->>P: liberer_place() [verrou_clients]
 ```
-<sub>Séquence cible ; les étapes 5 à 9 dépendent des modules de Samy et Joseph.</sub>
+<sub>Séquence implémentée (version complète).</sub>
 </details>
 
 <details>
@@ -293,14 +293,14 @@ sequenceDiagram
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#14060a','primaryTextColor':'#ffffff','primaryBorderColor':'#ff1f3d','lineColor':'#ff1f3d','fontFamily':'monospace'}}}%%
 flowchart TB
     R["Règle du socle : verrou_clients n'est jamais tenu<br/>pendant un appel bloquant ni un autre module"]
-    A["verrou_clients (serveur.c) ✅<br/>nb_clients · table IP · cond_sessions"] -.->|ordre global : à documenter par Samy dans etat.h| B["verrou(s) de l'état métier (Samy) 🛠️"] -.-> C["g_mutex, verrou du journal (Joseph) ✅<br/>toujours le dernier verrou"]
+    A["verrou_clients (serveur.c) ✅<br/>nb_clients · table IP · cond_sessions"] -.->|ordre global documenté dans etat.h| B["verrou_etat (etat.c, Samy) ✅<br/>id · compteurs · historique LAST"] -.-> C["g_mutex, verrou du journal (Joseph) ✅<br/>toujours le dernier verrou"]
     R -.-> A
 ```
 
 | Mutex | Protège | Responsable | État |
 |---|---|---|:-:|
 | `verrou_clients` | `nb_clients`, table par IP, attente de fin des sessions | Marwan | ✅ |
-| verrou(s) de l'état | identifiants, compteurs, `LAST` | Samy | 🛠️ |
+| `verrou_etat` | identifiants, compteurs, historique `LAST` | Samy | ✅ |
 | `g_mutex` (journal) | écriture de `soc.log` + stderr, compteur d'échecs | Joseph | ✅ |
 
 </details>
@@ -313,20 +313,18 @@ SOC-Collect/
 ├── net_util.c/.h        lire_ligne, envoyer_tout, repondre           (Marwan) ✅
 ├── commun.h             constantes, contexte_client_t                (Marwan) ✅
 ├── protocole.h          contrat traiter_commande                     (interface)
-├── etat.h               squelette : ordre des verrous à rédiger      (Samy)
+├── etat.h               interface de l'état + ordre des verrous      (Samy)   ✅
 ├── journal.h            contrat journaliser                          (interface)
-├── protocole.c · etat.c                                              (Samy)   🛠️ à créer
-├── journal.c · client.c                                              (Joseph) 🛠️ à créer
-├── stubs/               protocole_stub.c, journal_stub.c : TEMPORAIRES, remplacés
-│                        automatiquement dès que le module réel existe
+├── protocole.c · etat.c commandes métier, état partagé sous mutex   (Samy)   ✅
+├── journal.c · client.c                                              (Joseph) ✅
 ├── Makefile             all complet clean tsan asan test-socle unit test ...  (Marwan)
-├── RAPPORT.md           rapport collaboratif à compléter             (équipe) ✍️
+├── RAPPORT.md           rapport collaboratif                         (équipe)
 ├── tests/
 │   ├── socle_reseau.sh  tests du socle réseau R01..R14               (Marwan) ✅
 │   ├── client_epipe.pl  client de test qui provoque EPIPE (R10)      (Marwan)
 │   ├── capacite.sh · contre_experience_sigpipe.sh                    (Marwan)
 │   ├── socle_resultats.txt · sigpipe.txt   preuves de la version actuelle
-│   └── scenario.sh · test_protocole.c                                (Joseph · Samy) 🛠️ à créer
+│   └── scenario.sh · test_journal.c · test_protocole.c               (Joseph · Samy) ✅
 ├── docs/                ARCHITECTURE PROTOCOL SECURITY CONTRIBUTING ROADMAP
 │                        RESPONSABILITES INTEGRATION GITHUB_SETUP CONFORMITE
 ├── assets/              SVG animés du README (+ generer_svg.py)
@@ -346,7 +344,7 @@ sudo apt install build-essential valgrind netcat-openbsd procps
 
 git clone https://github.com/C17-cyber/SOC-Collect.git
 cd SOC-Collect
-make                 # ./serveur (stubs pour les modules absents), zéro avertissement
+make                 # ./serveur et ./client, zéro avertissement
 make test-socle      # tests du socle réseau R01..R14
 ./serveur            # port 7000, 4 clients
 ```
@@ -375,19 +373,19 @@ docker run --rm -it --security-opt seccomp=unconfined -v "$PWD":/src -w /src soc
 
 | Cible | Effet | Disponible |
 |---|---|:-:|
-| `make` / `make all` | `./serveur` (+ `./client` s'il existe) ; stub pour chaque module absent | ✅ |
-| `make complet` | version finale : échoue tant qu'un module réel manque | ⏳ |
+| `make` / `make all` | `./serveur` et `./client` | ✅ |
+| `make complet` | version finale : vérifie la présence de tous les modules réels | ✅ |
 | `make clean` | supprime binaires et objets | ✅ |
 | `make tsan` / `make asan` | `./serveur_tsan` / `./serveur_asan` | ✅ |
 | `make test-socle` | tests du socle R01..R14 → `tests/socle_resultats.txt` | ✅ |
 | `make test-socle-rapide` | idem sans l'attente de 60 s | ✅ |
 | `make sigpipe` | contre-expérience EX-09 → `tests/sigpipe.txt` | ✅ |
 | `make capacite` | mesures 4 / 50 / 200 clients → `tests/capacite.txt` | ✅ |
-| `make unit` | tests unitaires métier (`tests/test_protocole.c`, Samy) | ⏳ |
-| `make test` | recette officielle T1..T10 (`tests/scenario.sh`, Joseph) | ⏳ |
+| `make unit` / `unit-tsan` / `unit-asan` | tests unitaires métier P00..P13 (+ Valgrind, TSan, ASan/UBSan) | ✅ |
+| `make test` | recette officielle T1..T10 (`tests/scenario.sh`, Joseph) → `tests/resultats.txt` | ✅ |
 | `make help` | liste des cibles | ✅ |
 
-Remplacer un stub : [docs/INTEGRATION.md](docs/INTEGRATION.md).
+Intégration des modules : [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 ## ▌ Client et mode fragmenté
 
@@ -406,34 +404,41 @@ Protocole **cible** du thème A. Colonne « État » : ce que fait la version ac
 | Commande | Réponse | Erreurs | État |
 |---|---|---|:-:|
 | *(connexion)* | `HELLO SOC-Collect v1` | `BUSY` puis fermeture | ✅ socle |
-| `ALERT <INFO\|WARN\|CRIT> <source> <message>` | `OK <id>` | erreur explicite (EX-11) | 🛠️ Samy |
-| `STATS` | compteurs par niveau + sessions actives | erreur explicite | 🛠️ Samy |
-| `QUIT` | `BYE` puis fermeture | erreur explicite | 🛠️ Samy |
-| `LAST <k>` ⭐ | les `k` dernières alertes | erreur explicite | 🛠️ Samy |
-| *(autre)* | — | `ERR 400 UNKNOWN_CMD` (session maintenue) | 🛠️ Samy |
+| `ALERT <INFO\|WARN\|CRIT> <source> <message>` | `OK <id>` | `ERR 400 MISSING_ARG` / `BAD_LEVEL` / `BAD_SOURCE` | ✅ Samy |
+| `STATS` | `STATS total=<n> info=<n> warn=<n> crit=<n> actifs=<n>` | `ERR 400 TOO_MANY_ARGS` | ✅ Samy |
+| `QUIT` | `BYE` puis fermeture | `ERR 400 TOO_MANY_ARGS` | ✅ Samy |
+| `LAST <k>` ⭐ (1..10) | `<id> <NIVEAU> <source> <message>` par alerte, puis `END` | `ERR 400 MISSING_ARG` / `TOO_MANY_ARGS` / `BAD_ARG` | ✅ Samy |
+| *(autre)* | — | `ERR 400 UNKNOWN_CMD` (session maintenue) | ✅ Samy |
 | *(ligne > 255 octets)* | — | `ERR 413 LINE_TOO_LONG` (fermeture au 3e) | ✅ socle |
 | *(octet nul dans la ligne)* | — | `ERR 400 BAD_CHAR` | ✅ socle |
 | *(60 s sans rien)* | — | `ERR 408 TIMEOUT` puis fermeture | ✅ socle |
 
-Tant que `protocole.c` n'existe pas, toute ligne reçoit `ERR 501 NOT_IMPLEMENTED` (stub). Formats exacts des réponses métier : à fixer par Samy dans [docs/PROTOCOL.md](docs/PROTOCOL.md).
+Spécification complète (règles de source, de message, de `k`, journal) : [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 <details>
-<summary><b>Session réelle avec la version actuelle (socle + stubs)</b></summary>
+<summary><b>Session réelle avec la version complète</b></summary>
 
 ```console
-$ printf 'ALERT WARN ids-01 Scan de ports\nSTATS\n' | nc -N 127.0.0.1 7000
+$ printf 'ALERT WARN ids-01 Scan de ports\nALERT CRIT fw-02 Connexion SSH suspecte\nALERT FOO ids-01 x\nSTATS\nLAST 2\nQUIT\n' | nc -N 127.0.0.1 7000
 HELLO SOC-Collect v1
-ERR 501 NOT_IMPLEMENTED
-ERR 501 NOT_IMPLEMENTED
+OK 1
+OK 2
+ERR 400 BAD_LEVEL
+STATS total=2 info=0 warn=1 crit=1 actifs=1
+1 WARN ids-01 Scan de ports
+2 CRIT fw-02 Connexion SSH suspecte
+END
+BYE
 ```
 
-Sortie du stub de journal (stderr, en attendant `journal.c`) :
+Lignes correspondantes de `soc.log` :
 
 ```text
-[STUB] [INFO] s=- START port=7000 max_clients=4 max_par_ip=0 pid=30
-[STUB] [INFO] s=1 CONNECT
-[STUB] [INFO] s=1 DISCONNECT cause=fermeture par le client
-[STUB] [WARN] s=6 BUSY refuse (serveur plein)
+2026-12-11T13:34:53 [INFO] s=1 127.0.0.1:43940 CONNECT
+2026-12-11T13:34:53 [WARN] s=1 127.0.0.1:43940 ALERT id=1 niveau=WARN source=ids-01 message=Scan de ports
+2026-12-11T13:34:53 [CRIT] s=1 127.0.0.1:43940 ALERT id=2 niveau=CRIT source=fw-02 message=Connexion SSH suspecte
+2026-12-11T13:34:53 [WARN] s=1 127.0.0.1:43940 PROTO ERR 400 BAD_LEVEL
+2026-12-11T13:34:53 [INFO] s=1 127.0.0.1:43940 DISCONNECT cause=QUIT
 ```
 </details>
 
@@ -461,10 +466,10 @@ $ ps -o nlwp= -p $(pgrep -x serveur)
 | 🐌 Connexion muette | `SO_RCVTIMEO` 60 s → `ERR 408` | EX-10 | Marwan | R11 |
 | ☠️ SIGPIPE | `SIG_IGN` + `MSG_NOSIGNAL` | EX-09 | Marwan | R10 + contre-expérience |
 | 🕳️ Fuites | point de sortie unique `goto fin` | EX-12 | Marwan | R09, R12, R14 |
-| 🧨 Entrée malformée | analyse stricte des arguments | EX-11 | Samy | 🛠️ à faire |
-| 🏁 Condition de course | état métier sous mutex | EX-13 | Samy | 🛠️ à faire (T7, TSan) |
-| 🔒 Interblocage | ordre global documenté dans `etat.h` | EX-14 | Samy | 🛠️ à faire |
-| 🖋️ Falsification du journal | neutralisation avant écriture | EX-15 | Joseph | 🛠️ à faire |
+| 🧨 Entrée malformée | analyse stricte (`strcspn`, `strtol` contrôlé), validation avant tout effet | EX-11 | Samy | P02, P07, P09, M1 |
+| 🏁 Condition de course | id + compteurs + historique dans une section critique | EX-13 | Samy | P12, P13, T7, TSan |
+| 🔒 Interblocage | ordre global documenté dans `etat.h`, jamais deux verrous tenus | EX-14 | Samy | lecture de code, P12/P13 |
+| 🖋️ Falsification du journal | neutralisation avant écriture | EX-15 | Joseph | J04, S2 |
 
 > [!TIP]
 > La contre-expérience `make sigpipe` compile une copie du serveur **sans** protection SIGPIPE et rejoue le test R10 : la copie **meurt**, le serveur du dépôt journalise `send errno=32` et continue. Résultat de la version actuelle : [tests/sigpipe.txt](tests/sigpipe.txt).
@@ -523,7 +528,7 @@ Les mesures 4 / 50 / 200 clients (threads, RSS, VSZ, refus `BUSY`, temps de rép
 | [docs/SECURITY.md](docs/SECURITY.md) | modèle de menace, contre-mesures, risques résiduels |
 | [docs/CONFORMITE.md](docs/CONFORMITE.md) | matrice EX-01..EX-17 et T1..T10 → fichier, responsable, test, preuve |
 | [docs/RESPONSABILITES.md](docs/RESPONSABILITES.md) | fiches de mission de Marwan, Samy, Joseph |
-| [docs/INTEGRATION.md](docs/INTEGRATION.md) | stubs, remplacement par les modules réels, version complète |
+| [docs/INTEGRATION.md](docs/INTEGRATION.md) | intégration des modules réels, retrait des stubs, version complète |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | branches, commits, PR, relecture |
 | [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md) | permissions, protection, labels, jalons, tickets |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | jalons J0–J5 et checkpoints C0–C5 |
@@ -533,10 +538,10 @@ Les mesures 4 / 50 / 200 clients (threads, RSS, VSZ, refus `BUSY`, temps de rép
 | Jalon | Contenu | État |
 |---|---|:-:|
 | J0 Lancement | dépôt, Makefile, en-têtes, contrat d'interface | ✅ |
-| J1 Socle réseau | socket, bannière, `lire_ligne`, `envoyer_tout` · client (Joseph) | ✅ réseau · 🛠️ client |
-| J2 Concurrence | threads, `MAX_CLIENTS`, sortie unique · journal, état (Samy, Joseph) | ✅ réseau · 🛠️ journal, état |
-| J3 Protocole métier | ALERT, STATS, QUIT (Samy) · intégration dans `gerer_client` | 🛠️ |
-| J4 Durcissement & recette | 413, SIGPIPE, timeout ✅ · recette, Valgrind, TSan (Joseph) · relecture croisée | 🛠️ |
+| J1 Socle réseau | socket, bannière, `lire_ligne`, `envoyer_tout` · client (Joseph) | ✅ |
+| J2 Concurrence | threads, `MAX_CLIENTS`, sortie unique · journal, état (Samy, Joseph) | ✅ |
+| J3 Protocole métier | ALERT, STATS, QUIT (Samy) · intégration dans `gerer_client` | 🔍 en revue |
+| J4 Durcissement & recette | 413, SIGPIPE, timeout ✅ · recette, Valgrind, TSan (Joseph) ✅ · relecture croisée | 🟡 relecture |
 | J5 Synthèse SI | mesures, risques, note DSI | ✍️ |
 
 Détail et suites possibles : [docs/ROADMAP.md](docs/ROADMAP.md).

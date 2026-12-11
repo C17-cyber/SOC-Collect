@@ -23,8 +23,8 @@
  * Le nombre de sessions actives est disponible via serveur_clients_actifs()
  * (commun.h).
  *
- * Tant que protocole.c n'existe pas, le Makefile compile
- * stubs/protocole_stub.c, qui répond « ERR 501 NOT_IMPLEMENTED ».
+ * Implémentation : protocole.c (commandes, EX-11) et etat.c (état partagé,
+ * EX-13 ; ordre des verrous EX-14 en tête de etat.h).
  */
 #ifndef PROTOCOLE_H
 #define PROTOCOLE_H
