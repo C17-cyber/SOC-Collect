@@ -51,7 +51,9 @@ EX-01 à EX-10, EX-12 ; bonus arrêt propre SIGINT et limite par IP ; J5 : mesur
 
 ## Samy — Backend Developer & SOC Protocol Engineer
 
-**Branche** : `feature/samy-protocol` · **État** : à développer 🛠️
+**Branche** : `feature/samy-protocol` · **État** : 🔍 implémenté et testé, en revue (PR vers `main`)
+
+> Aucune contribution de code de Samy n'avait été poussée. À la demande de Marwan, `etat.h`, `etat.c`, `protocole.c`, `tests/test_protocole.c` et la documentation associée ont été écrits avec un assistant IA (Claude Code) et publiés depuis le compte de Marwan. Ce n'est **pas** présenté comme le travail personnel de Samy : il doit relire la PR (revue demandée), pouvoir expliquer chaque choix, et l'enseignant doit en être informé (voir la déclaration de `RAPPORT.md`).
 
 ### Fichiers attribués
 À créer : `protocole.c`, `etat.c`, `tests/test_protocole.c`. À compléter : `etat.h` (squelette), `docs/PROTOCOL.md` (sections 3 et 4.2), `RAPPORT.md` §2.2 et §3.

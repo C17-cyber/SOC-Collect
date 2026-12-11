@@ -2,7 +2,7 @@
 
 > Coordination : **Joseph** (analyse de sécurité, registre des risques). Chaque responsable rédige les mécanismes de son périmètre. Ce serveur est un **projet pédagogique** : pas de chiffrement, pas d'authentification des sondes, pas d'intégrité cryptographique des alertes.
 >
-> État : les sections 2.1 (socle réseau, Marwan) et 2.3 (journal et client, Joseph) sont rédigées et prouvées sur la version actuelle ; la section 2.2 (✍️) est à rédiger avec les modules de Samy.
+> État : les sections 2.1 (socle réseau, Marwan) et 2.3 (journal et client, Joseph) sont rédigées et prouvées sur la version actuelle ; la section 2.2 (protocole et état, Samy) l'est aussi depuis l'intégration de `protocole.c` et `etat.c`.
 
 ## 1. Modèle de menace
 
@@ -32,13 +32,15 @@
 
 Fonctions évitées dans le socle : `atoi` (→ `strtol` contrôlé), `sprintf` (→ `vsnprintf` + contrôle de troncature), `strerror` dans le journal (→ numéro `errno`).
 
-### 2.2 Protocole et état partagé — *Samy* ✍️
+### 2.2 Protocole et état partagé — *Samy*
 
 | Menace | Contre-mesure | Exigence | Preuve |
 |---|---|---|---|
-| Entrée malformée | ✍️ | EX-11 | ✍️ |
-| Condition de course | ✍️ | EX-13 | ✍️ (T7, TSan) |
-| Interblocage | ✍️ | EX-14 | ✍️ |
+| Entrée malformée | découpage par `strcspn` sur la ligne en lecture seule (pas de `strtok`), `strtol` entièrement contrôlé (pas d'`atoi`), source `[A-Za-z0-9_-]{1,32}` vérifiée en ASCII, validation complète avant tout effet, `ERR 400 <MOTIF>` explicite | EX-11 | P02, P07, P09 (37 cas), M1 ; compteurs inchangés après une entrée invalide |
+| Condition de course | données `static` dans `etat.c`, un seul `verrou_etat` ; id + compteur + historique dans la même section critique ; compteurs copiés sous ce verrou | EX-13 | P12 (8 000 ids distincts), P13, T7 ; TSan 0 rapport ; contre-expérience sans verrou : TSan signale la course |
+| Interblocage | ordre global documenté en tête de `etat.h` ; aucun chemin ne tient deux verrous (`journaliser()` et `serveur_clients_actifs()` appelées hors `verrou_etat`) | EX-14 | lecture de code ; tests concurrents terminés sans blocage |
+| Injection vers le terminal d'un analyste (`LAST`) | octets de contrôle d'un message rendus en `?` dans la réponse `LAST` | 3.1 | P08 |
+| Réponse tronquée | taille maximale de `LAST 10` calculée (3 154 < 4 096) ; sinon `ERR 500 INTERNAL` | EX-08 | P10 (tampon réduit, aucun débordement) |
 
 ### 2.3 Journal et client — *Joseph*
 
