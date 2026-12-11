@@ -4,12 +4,10 @@
 #
 #  Options imposées par le sujet : gcc -Wall -Wextra -Werror -g -pthread
 #
-#  DÉVELOPPEMENT PROGRESSIF : pour chaque module de l'équipe, le Makefile
-#  compile le fichier réel s'il existe à la racine, sinon le stub temporaire
-#  de stubs/. Ajouter protocole.c + etat.c (Samy) ou journal.c (Joseph)
-#  suffit : aucune modification du Makefile n'est nécessaire.
-#    make           -> socle, avec les stubs des modules absents
-#    make complet   -> exige TOUS les modules réels (échoue sinon)
+#  VERSION COMPLÈTE : tous les modules réels sont compilés (les stubs du
+#  développement progressif ont été retirés, voir docs/INTEGRATION.md).
+#    make           -> ./serveur et ./client
+#    make complet   -> vérifie que tous les modules réels sont présents
 #  Chaque variante (normale, TSan, ASan) compile dans son propre dossier.
 # =============================================================================
 
@@ -25,19 +23,13 @@ LDFLAGS := -pthread
 TSAN_FLAGS := -fsanitize=thread -O1 -fno-omit-frame-pointer
 ASAN_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
 
-# ---- Choix réel / stub ------------------------------------------------------
+# ---- Modules ------------------------------------------------------------------
+# Version complète : les stubs temporaires (stubs/) ont été retirés une fois
+# protocole.c, etat.c et journal.c disponibles et validés (docs/INTEGRATION.md).
 # Samy : protocole.c et etat.c vont ensemble (protocole.c utilise etat.c).
-ifneq ($(wildcard protocole.c),)
-  SRC_METIER := protocole.c $(wildcard etat.c)
-else
-  SRC_METIER := stubs/protocole_stub.c
-endif
+SRC_METIER  := protocole.c etat.c
 # Joseph : journal.c
-ifneq ($(wildcard journal.c),)
-  SRC_JOURNAL := journal.c
-else
-  SRC_JOURNAL := stubs/journal_stub.c
-endif
+SRC_JOURNAL := journal.c
 MODULES_REELS := protocole.c etat.c journal.c client.c
 MODULES_ABSENTS := $(filter-out $(wildcard $(MODULES_REELS)),$(MODULES_REELS))
 
