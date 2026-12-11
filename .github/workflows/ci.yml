@@ -57,6 +57,16 @@ jobs:
           echo "### Socle réseau" >> "$GITHUB_STEP_SUMMARY"
           grep '^Bilan' tests/socle_resultats.txt >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Tests unitaires du journal + Valgrind (Joseph)
+        run: |
+          if [ -f journal.c ] && [ -f tests/test_journal.c ]; then
+            make test-journal | tee journal_unit.txt
+            echo "- Journal (unitaires + Valgrind) : $(grep '^Bilan' journal_unit.txt | tail -n 1)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice title=NON APPLICABLE::journal.c ou tests/test_journal.c absent (Joseph)"
+            echo "- Journal (unitaires) : **NON APPLICABLE**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Tests unitaires du protocole (Samy)
         run: |
           if [ -f tests/test_protocole.c ]; then
@@ -93,6 +103,8 @@ jobs:
             tests/socle_resultats.txt
             tests/resultats.txt
             tests/valgrind.txt
+            tests/extrait_soc.log
+            journal_unit.txt
           if-no-files-found: warn
 
   tsan:
@@ -124,6 +136,14 @@ jobs:
           echo "Rapports ThreadSanitizer : $n" | tee -a tsan_socle.txt
           echo "### TSan : $(grep '^Bilan' tsan_socle.txt) ; rapports : $n (R11 et R14 non executes sous TSan)" >> "$GITHUB_STEP_SUMMARY"
           [ "$n" -eq 0 ]
+
+      - name: Tests unitaires du journal sous TSan (Joseph)
+        run: |
+          if [ -f journal.c ] && [ -f tests/test_journal.c ]; then
+            make test-journal-tsan
+          else
+            echo "::notice title=NON APPLICABLE::journal.c ou tests/test_journal.c absent (Joseph)"
+          fi
 
       - name: Recette T1..T10 sous TSan (Joseph)
         run: |
@@ -165,6 +185,14 @@ jobs:
         run: |
           SERVEUR="$PWD/serveur_asan" PORT=7500 bash tests/socle_reseau.sh --rapide --sans-valgrind | tee asan_socle.txt
           echo "### ASan/UBSan : $(grep '^Bilan' asan_socle.txt) (R11 et R14 non executes sous ASan)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tests unitaires du journal sous ASan/UBSan (Joseph)
+        run: |
+          if [ -f journal.c ] && [ -f tests/test_journal.c ]; then
+            make test-journal-asan
+          else
+            echo "::notice title=NON APPLICABLE::journal.c ou tests/test_journal.c absent (Joseph)"
+          fi
 
       - name: Recette T1..T10 sous ASan/UBSan (Joseph)
         run: |
