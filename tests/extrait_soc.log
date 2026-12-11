@@ -1,55 +1,195 @@
-2026-12-11T10:38:15 [INFO] s=- serveur START port=7600 max_clients=4 max_par_ip=0 pid=696
-2026-12-11T10:38:15 [INFO] s=1 127.0.0.1:56868 CONNECT
-2026-12-11T10:38:15 [INFO] s=1 127.0.0.1:56868 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:16 [INFO] s=2 127.0.0.1:56880 CONNECT
-2026-12-11T10:38:16 [INFO] s=2 127.0.0.1:56880 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:16 [INFO] s=3 127.0.0.1:56890 CONNECT
-2026-12-11T10:38:16 [WARN] s=3 127.0.0.1:56890 LINE_TOO_LONG (1/3)
-2026-12-11T10:38:16 [INFO] s=3 127.0.0.1:56890 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:17 [INFO] s=4 127.0.0.1:56892 CONNECT
-2026-12-11T10:39:17 [WARN] s=4 127.0.0.1:56892 TIMEOUT inactivite > 60 s
-2026-12-11T10:39:17 [INFO] s=4 127.0.0.1:56892 DISCONNECT cause=timeout
-2026-12-11T10:39:17 [INFO] s=5 127.0.0.1:57342 CONNECT
-2026-12-11T10:39:18 [INFO] s=5 127.0.0.1:57342 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:18 [INFO] s=6 127.0.0.1:57352 CONNECT
-2026-12-11T10:39:18 [INFO] s=6 127.0.0.1:57352 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:21 [INFO] s=7 127.0.0.1:55960 CONNECT
-2026-12-11T10:39:21 [INFO] s=7 127.0.0.1:55960 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:21 [INFO] s=8 127.0.0.1:55966 CONNECT
-2026-12-11T10:39:21 [INFO] s=8 127.0.0.1:55966 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:21 [INFO] s=9 127.0.0.1:55972 CONNECT
-2026-12-11T10:39:21 [WARN] s=9 127.0.0.1:55972 PROTO ERR 400 BAD_CHAR (octet nul)
-2026-12-11T10:39:21 [INFO] s=9 127.0.0.1:55972 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:21 [INFO] s=10 127.0.0.1:55980 CONNECT
-2026-12-11T10:39:21 [INFO] s=10 127.0.0.1:55980 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:21 [INFO] s=11 127.0.0.1:55990 CONNECT
-2026-12-11T10:39:22 [INFO] s=11 127.0.0.1:55990 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:22 [INFO] s=12 127.0.0.1:55998 CONNECT
-2026-12-11T10:39:22 [WARN] s=12 127.0.0.1:55998 LINE_TOO_LONG (1/3)
-2026-12-11T10:39:22 [WARN] s=12 127.0.0.1:55998 LINE_TOO_LONG (2/3)
-2026-12-11T10:39:22 [WARN] s=12 127.0.0.1:55998 LINE_TOO_LONG (3/3)
-2026-12-11T10:39:22 [WARN] s=12 127.0.0.1:55998 fermeture : 3 lignes trop longues
-2026-12-11T10:39:22 [INFO] s=12 127.0.0.1:55998 DISCONNECT cause=lignes trop longues
-2026-12-11T10:39:22 [INFO] s=- serveur SHUTDOWN : plus d'accept, attente de 0 session(s)
-2026-12-11T10:39:22 [INFO] s=- serveur STOP : toutes les sessions sont terminees
-2026-12-11T10:38:16 [INFO] s=- serveur START port=7601 max_clients=4 max_par_ip=0 pid=746
-2026-12-11T10:38:16 [INFO] s=1 127.0.0.1:37150 CONNECT
-2026-12-11T10:38:16 [INFO] s=2 127.0.0.1:37166 CONNECT
-2026-12-11T10:38:16 [INFO] s=3 127.0.0.1:37180 CONNECT
-2026-12-11T10:38:16 [INFO] s=4 127.0.0.1:37182 CONNECT
-2026-12-11T10:38:16 [WARN] s=5 127.0.0.1:37188 BUSY refuse (serveur plein)
-2026-12-11T10:38:16 [WARN] s=6 127.0.0.1:37196 BUSY refuse (serveur plein)
-2026-12-11T10:38:16 [INFO] s=2 127.0.0.1:37166 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:16 [INFO] s=1 127.0.0.1:37150 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:16 [INFO] s=3 127.0.0.1:37180 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:16 [INFO] s=4 127.0.0.1:37182 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:17 [INFO] s=7 127.0.0.1:37200 CONNECT
-2026-12-11T10:38:17 [INFO] s=8 127.0.0.1:37202 CONNECT
-2026-12-11T10:38:17 [INFO] s=9 127.0.0.1:37208 CONNECT
-2026-12-11T10:38:17 [INFO] s=10 127.0.0.1:37218 CONNECT
-2026-12-11T10:38:17 [INFO] s=8 127.0.0.1:37202 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:17 [INFO] s=9 127.0.0.1:37208 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:17 [INFO] s=7 127.0.0.1:37200 DISCONNECT cause=fermeture par le client
-2026-12-11T10:38:17 [INFO] s=10 127.0.0.1:37218 DISCONNECT cause=fermeture par le client
-2026-12-11T10:39:22 [INFO] s=- serveur SHUTDOWN : plus d'accept, attente de 0 session(s)
-2026-12-11T10:39:22 [INFO] s=- serveur STOP : toutes les sessions sont terminees
+2026-12-11T13:34:49 [INFO] s=- serveur START port=7600 max_clients=4 max_par_ip=0 pid=515
+2026-12-11T13:34:49 [INFO] s=1 127.0.0.1:56554 CONNECT
+2026-12-11T13:34:49 [INFO] s=1 127.0.0.1:56554 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:49 [INFO] s=2 127.0.0.1:56566 CONNECT
+2026-12-11T13:34:49 [INFO] s=2 127.0.0.1:56566 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:49 [INFO] s=3 127.0.0.1:56572 CONNECT
+2026-12-11T13:34:49 [WARN] s=3 127.0.0.1:56572 ALERT id=1 niveau=WARN source=ids-01 message=scan de ports
+2026-12-11T13:34:49 [INFO] s=3 127.0.0.1:56572 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:49 [INFO] s=4 127.0.0.1:56580 CONNECT
+2026-12-11T13:34:49 [WARN] s=4 127.0.0.1:56580 PROTO ERR 400 UNKNOWN_CMD
+2026-12-11T13:34:49 [INFO] s=4 127.0.0.1:56580 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:49 [INFO] s=5 127.0.0.1:56586 CONNECT
+2026-12-11T13:34:51 [INFO] s=5 127.0.0.1:56586 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:51 [INFO] s=6 127.0.0.1:53326 CONNECT
+2026-12-11T13:34:51 [WARN] s=6 127.0.0.1:53326 LINE_TOO_LONG (1/3)
+2026-12-11T13:34:51 [INFO] s=6 127.0.0.1:53326 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [INFO] s=7 127.0.0.1:53342 CONNECT
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=2 niveau=CRIT source=sonde-4 message=concurrence 1
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=3 niveau=CRIT source=sonde-4 message=concurrence 2
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=4 niveau=CRIT source=sonde-4 message=concurrence 3
+2026-12-11T13:34:52 [INFO] s=8 127.0.0.1:53352 CONNECT
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=5 niveau=CRIT source=sonde-4 message=concurrence 4
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=6 niveau=CRIT source=sonde-2 message=concurrence 1
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=7 niveau=CRIT source=sonde-4 message=concurrence 5
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=8 niveau=CRIT source=sonde-2 message=concurrence 2
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=9 niveau=CRIT source=sonde-4 message=concurrence 6
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=10 niveau=CRIT source=sonde-2 message=concurrence 3
+2026-12-11T13:34:52 [INFO] s=9 127.0.0.1:53368 CONNECT
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=12 niveau=CRIT source=sonde-4 message=concurrence 7
+2026-12-11T13:34:52 [INFO] s=10 127.0.0.1:53380 CONNECT
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=11 niveau=CRIT source=sonde-2 message=concurrence 4
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=14 niveau=CRIT source=sonde-3 message=concurrence 1
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=15 niveau=CRIT source=sonde-1 message=concurrence 1
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=16 niveau=CRIT source=sonde-2 message=concurrence 5
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=17 niveau=CRIT source=sonde-3 message=concurrence 2
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=13 niveau=CRIT source=sonde-4 message=concurrence 8
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=19 niveau=CRIT source=sonde-2 message=concurrence 6
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=20 niveau=CRIT source=sonde-3 message=concurrence 3
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=21 niveau=CRIT source=sonde-4 message=concurrence 9
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=22 niveau=CRIT source=sonde-3 message=concurrence 4
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=23 niveau=CRIT source=sonde-2 message=concurrence 7
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=24 niveau=CRIT source=sonde-3 message=concurrence 5
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=25 niveau=CRIT source=sonde-4 message=concurrence 10
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=18 niveau=CRIT source=sonde-1 message=concurrence 2
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=27 niveau=CRIT source=sonde-4 message=concurrence 11
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=29 niveau=CRIT source=sonde-1 message=concurrence 3
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=26 niveau=CRIT source=sonde-3 message=concurrence 6
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=30 niveau=CRIT source=sonde-1 message=concurrence 4
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=31 niveau=CRIT source=sonde-4 message=concurrence 12
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=28 niveau=CRIT source=sonde-2 message=concurrence 8
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=32 niveau=CRIT source=sonde-1 message=concurrence 5
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=33 niveau=CRIT source=sonde-4 message=concurrence 13
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=34 niveau=CRIT source=sonde-4 message=concurrence 14
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=36 niveau=CRIT source=sonde-3 message=concurrence 7
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=35 niveau=CRIT source=sonde-2 message=concurrence 9
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=39 niveau=CRIT source=sonde-3 message=concurrence 8
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=40 niveau=CRIT source=sonde-2 message=concurrence 10
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=38 niveau=CRIT source=sonde-4 message=concurrence 15
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=41 niveau=CRIT source=sonde-3 message=concurrence 9
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=42 niveau=CRIT source=sonde-2 message=concurrence 11
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=37 niveau=CRIT source=sonde-1 message=concurrence 6
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=43 niveau=CRIT source=sonde-4 message=concurrence 16
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=45 niveau=CRIT source=sonde-2 message=concurrence 12
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=46 niveau=CRIT source=sonde-1 message=concurrence 7
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=44 niveau=CRIT source=sonde-3 message=concurrence 10
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=48 niveau=CRIT source=sonde-1 message=concurrence 8
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=49 niveau=CRIT source=sonde-2 message=concurrence 13
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=50 niveau=CRIT source=sonde-3 message=concurrence 11
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=51 niveau=CRIT source=sonde-2 message=concurrence 14
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=52 niveau=CRIT source=sonde-1 message=concurrence 9
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=53 niveau=CRIT source=sonde-3 message=concurrence 12
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=55 niveau=CRIT source=sonde-1 message=concurrence 10
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=54 niveau=CRIT source=sonde-2 message=concurrence 15
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=57 niveau=CRIT source=sonde-1 message=concurrence 11
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=47 niveau=CRIT source=sonde-4 message=concurrence 17
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=58 niveau=CRIT source=sonde-1 message=concurrence 12
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=59 niveau=CRIT source=sonde-2 message=concurrence 16
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=56 niveau=CRIT source=sonde-3 message=concurrence 13
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=61 niveau=CRIT source=sonde-1 message=concurrence 13
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=62 niveau=CRIT source=sonde-2 message=concurrence 17
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=63 niveau=CRIT source=sonde-2 message=concurrence 18
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=60 niveau=CRIT source=sonde-4 message=concurrence 18
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=66 niveau=CRIT source=sonde-1 message=concurrence 14
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=67 niveau=CRIT source=sonde-4 message=concurrence 19
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=68 niveau=CRIT source=sonde-4 message=concurrence 20
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=65 niveau=CRIT source=sonde-3 message=concurrence 14
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=70 niveau=CRIT source=sonde-1 message=concurrence 15
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=64 niveau=CRIT source=sonde-2 message=concurrence 19
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=71 niveau=CRIT source=sonde-3 message=concurrence 15
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=73 niveau=CRIT source=sonde-2 message=concurrence 20
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=74 niveau=CRIT source=sonde-2 message=concurrence 21
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=72 niveau=CRIT source=sonde-1 message=concurrence 16
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=76 niveau=CRIT source=sonde-3 message=concurrence 16
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=77 niveau=CRIT source=sonde-3 message=concurrence 17
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=78 niveau=CRIT source=sonde-1 message=concurrence 17
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=79 niveau=CRIT source=sonde-1 message=concurrence 18
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=80 niveau=CRIT source=sonde-3 message=concurrence 18
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=69 niveau=CRIT source=sonde-4 message=concurrence 21
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=82 niveau=CRIT source=sonde-1 message=concurrence 19
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=83 niveau=CRIT source=sonde-1 message=concurrence 20
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=84 niveau=CRIT source=sonde-4 message=concurrence 22
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=85 niveau=CRIT source=sonde-1 message=concurrence 21
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=86 niveau=CRIT source=sonde-4 message=concurrence 23
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=75 niveau=CRIT source=sonde-2 message=concurrence 22
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=81 niveau=CRIT source=sonde-3 message=concurrence 19
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=87 niveau=CRIT source=sonde-4 message=concurrence 24
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=88 niveau=CRIT source=sonde-1 message=concurrence 22
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=89 niveau=CRIT source=sonde-2 message=concurrence 23
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=90 niveau=CRIT source=sonde-2 message=concurrence 24
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=91 niveau=CRIT source=sonde-3 message=concurrence 20
+2026-12-11T13:34:52 [CRIT] s=7 127.0.0.1:53342 ALERT id=92 niveau=CRIT source=sonde-4 message=concurrence 25
+2026-12-11T13:34:52 [CRIT] s=8 127.0.0.1:53352 ALERT id=95 niveau=CRIT source=sonde-2 message=concurrence 25
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=93 niveau=CRIT source=sonde-1 message=concurrence 23
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=94 niveau=CRIT source=sonde-3 message=concurrence 21
+2026-12-11T13:34:52 [INFO] s=7 127.0.0.1:53342 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=97 niveau=CRIT source=sonde-3 message=concurrence 22
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=98 niveau=CRIT source=sonde-3 message=concurrence 23
+2026-12-11T13:34:52 [INFO] s=8 127.0.0.1:53352 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=99 niveau=CRIT source=sonde-3 message=concurrence 24
+2026-12-11T13:34:52 [CRIT] s=9 127.0.0.1:53368 ALERT id=100 niveau=CRIT source=sonde-3 message=concurrence 25
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=96 niveau=CRIT source=sonde-1 message=concurrence 24
+2026-12-11T13:34:52 [INFO] s=9 127.0.0.1:53368 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [CRIT] s=10 127.0.0.1:53380 ALERT id=101 niveau=CRIT source=sonde-1 message=concurrence 25
+2026-12-11T13:34:52 [INFO] s=10 127.0.0.1:53380 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [INFO] s=11 127.0.0.1:53392 CONNECT
+2026-12-11T13:35:53 [WARN] s=11 127.0.0.1:53392 TIMEOUT inactivite > 60 s
+2026-12-11T13:35:53 [INFO] s=11 127.0.0.1:53392 DISCONNECT cause=timeout
+2026-12-11T13:35:53 [INFO] s=12 127.0.0.1:45894 CONNECT
+2026-12-11T13:35:53 [INFO] s=12 127.0.0.1:45894 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:53 [INFO] s=13 127.0.0.1:45900 CONNECT
+2026-12-11T13:35:53 [INFO] s=13 127.0.0.1:45900 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=14 127.0.0.1:45906 CONNECT
+2026-12-11T13:35:56 [INFO] s=14 127.0.0.1:45906 ALERT id=102 niveau=INFO source=ids-01 message=x\x0d2026-01-01T00:00:00 [CRIT] s=- serveur FAUX\x1b[2J\x7f\xc3\xa9
+2026-12-11T13:35:56 [INFO] s=14 127.0.0.1:45906 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=15 127.0.0.1:45922 CONNECT
+2026-12-11T13:35:56 [INFO] s=15 127.0.0.1:45922 DISCONNECT cause=QUIT
+2026-12-11T13:35:56 [INFO] s=16 127.0.0.1:45926 CONNECT
+2026-12-11T13:35:56 [WARN] s=16 127.0.0.1:45926 PROTO ERR 400 BAD_CHAR (octet nul)
+2026-12-11T13:35:56 [WARN] s=16 127.0.0.1:45926 PROTO ERR 400 UNKNOWN_CMD
+2026-12-11T13:35:56 [INFO] s=16 127.0.0.1:45926 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=17 127.0.0.1:45930 CONNECT
+2026-12-11T13:35:56 [WARN] s=17 127.0.0.1:45930 PROTO ERR 400 MISSING_ARG
+2026-12-11T13:35:56 [INFO] s=17 127.0.0.1:45930 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=18 127.0.0.1:45936 CONNECT
+2026-12-11T13:35:56 [WARN] s=18 127.0.0.1:45936 PROTO ERR 400 MISSING_ARG
+2026-12-11T13:35:56 [INFO] s=18 127.0.0.1:45936 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=19 127.0.0.1:45944 CONNECT
+2026-12-11T13:35:56 [WARN] s=19 127.0.0.1:45944 PROTO ERR 400 MISSING_ARG
+2026-12-11T13:35:56 [INFO] s=19 127.0.0.1:45944 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=20 127.0.0.1:45956 CONNECT
+2026-12-11T13:35:56 [WARN] s=20 127.0.0.1:45956 PROTO ERR 400 BAD_LEVEL
+2026-12-11T13:35:56 [INFO] s=20 127.0.0.1:45956 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=21 127.0.0.1:45970 CONNECT
+2026-12-11T13:35:56 [WARN] s=21 127.0.0.1:45970 PROTO ERR 400 BAD_SOURCE
+2026-12-11T13:35:56 [INFO] s=21 127.0.0.1:45970 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=22 127.0.0.1:45984 CONNECT
+2026-12-11T13:35:56 [WARN] s=22 127.0.0.1:45984 PROTO ERR 400 TOO_MANY_ARGS
+2026-12-11T13:35:56 [INFO] s=22 127.0.0.1:45984 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:56 [INFO] s=23 127.0.0.1:45986 CONNECT
+2026-12-11T13:35:56 [WARN] s=23 127.0.0.1:45986 PROTO ERR 400 UNKNOWN_CMD
+2026-12-11T13:35:56 [INFO] s=23 127.0.0.1:45986 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:57 [INFO] s=24 127.0.0.1:45988 CONNECT
+2026-12-11T13:35:57 [WARN] s=24 127.0.0.1:45988 PROTO ERR 400 UNKNOWN_CMD
+2026-12-11T13:35:57 [INFO] s=24 127.0.0.1:45988 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:57 [INFO] s=25 127.0.0.1:45998 CONNECT
+2026-12-11T13:35:57 [WARN] s=25 127.0.0.1:45998 LINE_TOO_LONG (1/3)
+2026-12-11T13:35:57 [WARN] s=25 127.0.0.1:45998 LINE_TOO_LONG (2/3)
+2026-12-11T13:35:57 [WARN] s=25 127.0.0.1:45998 LINE_TOO_LONG (3/3)
+2026-12-11T13:35:57 [WARN] s=25 127.0.0.1:45998 fermeture : 3 lignes trop longues
+2026-12-11T13:35:57 [INFO] s=25 127.0.0.1:45998 DISCONNECT cause=lignes trop longues
+2026-12-11T13:35:57 [INFO] s=- serveur SHUTDOWN : plus d'accept, attente de 0 session(s)
+2026-12-11T13:35:57 [INFO] s=- serveur STOP : toutes les sessions sont terminees
+2026-12-11T13:34:51 [INFO] s=- serveur START port=7601 max_clients=4 max_par_ip=0 pid=604
+2026-12-11T13:34:51 [INFO] s=1 127.0.0.1:37034 CONNECT
+2026-12-11T13:34:51 [INFO] s=2 127.0.0.1:37044 CONNECT
+2026-12-11T13:34:51 [INFO] s=3 127.0.0.1:37060 CONNECT
+2026-12-11T13:34:51 [INFO] s=4 127.0.0.1:37066 CONNECT
+2026-12-11T13:34:51 [WARN] s=5 127.0.0.1:37070 BUSY refuse (serveur plein)
+2026-12-11T13:34:51 [WARN] s=6 127.0.0.1:37080 BUSY refuse (serveur plein)
+2026-12-11T13:34:51 [INFO] s=3 127.0.0.1:37060 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:51 [INFO] s=1 127.0.0.1:37034 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:51 [INFO] s=2 127.0.0.1:37044 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:51 [INFO] s=4 127.0.0.1:37066 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:51 [INFO] s=7 127.0.0.1:37082 CONNECT
+2026-12-11T13:34:51 [INFO] s=8 127.0.0.1:37094 CONNECT
+2026-12-11T13:34:51 [INFO] s=9 127.0.0.1:37102 CONNECT
+2026-12-11T13:34:51 [INFO] s=10 127.0.0.1:37108 CONNECT
+2026-12-11T13:34:52 [INFO] s=9 127.0.0.1:37102 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [INFO] s=8 127.0.0.1:37094 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [INFO] s=10 127.0.0.1:37108 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [INFO] s=7 127.0.0.1:37082 DISCONNECT cause=fermeture par le client
+2026-12-11T13:34:52 [INFO] s=11 127.0.0.1:37120 CONNECT
+2026-12-11T13:34:52 [INFO] s=11 127.0.0.1:37120 DISCONNECT cause=fermeture par le client
+2026-12-11T13:35:57 [INFO] s=- serveur SHUTDOWN : plus d'accept, attente de 0 session(s)
+2026-12-11T13:35:57 [INFO] s=- serveur STOP : toutes les sessions sont terminees

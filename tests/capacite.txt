@@ -1,0 +1,15 @@
+# Mesures de capacite SOC-Collect (generees par tests/capacite.sh)
+# Date    : 2026-12-11T13:37:00
+# Systeme : Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 ; 12 CPU ; 7.4 Gio RAM
+# Protocole : reel (STATS)
+# Pile par thread (ulimit -s, utilisee par glibc pour pthread) : 8192 Kio
+
+| max_clients | Sessions ouvertes | Threads (nlwp) | RSS (Mio) | VSZ (Mio) | VSZ theorique threads x 8 Mio | Refus BUSY (sur 2 tentatives) | STATS aller-retour : moyenne / max (ms) |
+|---|---|---|---|---|---|---|---|
+| 4 | 4 | 5 | 1.6 | 34.7 | 32 | 2 | 0.139 / 0.192 |
+| 50 | 50 | 51 | 2.2 | 402.8 | 400 | 2 | 0.141 / 0.207 |
+| 200 | 200 | 201 | 5.6 | 1603.4 | 1600 | 2 | 0.149 / 0.240 |
+
+Serveur au repos (0 client) : RSS 1.5 Mio, VSZ 2.6 Mio.
+VSZ theorique = (threads - 1) x pile par defaut : seul l'espace d'adressage est reserve ;
+la RSS ne compte que les pages reellement touchees (quelques Kio de pile par thread).
