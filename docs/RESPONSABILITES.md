@@ -119,7 +119,7 @@ Les fonctions de `etat.h` sont **à concevoir par Samy** (enregistrement d'une a
 
 ## Joseph — Security Engineer & QA Engineer
 
-**Branche** : `feature/joseph-security` · **État** : à développer 🛠️
+**Branche** : `feature/joseph-security` (livraison : `journal-thread-safe`, PR #32) · **État** : livré, en relecture 🔍
 
 ### Fichiers attribués
 À créer : `journal.c`, `client.c`, `tests/scenario.sh`, preuves `tests/resultats.txt`, `tests/valgrind.txt`, extrait de journal. À compléter : `docs/SECURITY.md` (sections 2.3, politique de journalisation), `RAPPORT.md` §2.3, §4 (coordination), §7.

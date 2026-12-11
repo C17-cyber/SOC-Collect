@@ -1,6 +1,6 @@
 # Matrice de conformité
 
-> Statuts **réels** de la version actuelle (socle collaboratif), établis le 2026-12-08 dans un conteneur Ubuntu 24.04 (gcc 13.3.0, Valgrind 3.22.0) : `make test-socle` → **14 tests, 14 PASS, 0 FAIL, 0 SKIP** (`tests/socle_resultats.txt`).
+> Statuts **réels** de la version actuelle, établis le 2026-12-11 dans un conteneur Ubuntu 24.04 (gcc 13.3.0, Valgrind 3.22.0), avec `journal.c` et `client.c` réels et le protocole encore en stub : `make test-socle` → **14 tests, 14 PASS, 0 FAIL, 0 SKIP** (`tests/socle_resultats.txt`) ; `make test` → **19 tests, 14 PASS, 0 FAIL, 5 SKIP** (`tests/resultats.txt`) ; `make test-journal` → **10 PASS, 0 FAIL** (aussi sous Valgrind, TSan, ASan/UBSan).
 > Légende : **Testé** = vérifié par un test automatisé qui passe sur cette version ; **Implémenté** = présent, vérifiable par lecture de code, sans test dédié ; **À faire** = module non encore écrit ; **Non applicable** = dépend d'un module absent.
 > Les résultats de la première version complète (PR #30 : 32/32, 39 tests unitaires) **ne s'appliquent pas** à cette version.
 
@@ -22,26 +22,30 @@
 | EX-12 | point de sortie unique : `close`, décrément, `DISCONNECT`, `free` | `serveur.c` | Marwan | R09, R12, R14 | Testé |
 | EX-13 | état via `etat.c` sous mutex, aucun appel bloquant en section critique | `etat.c` | Samy | — | À faire |
 | EX-14 | ordre global des verrous en tête de `etat.h` | `etat.h` | Samy | — | À faire (squelette présent) |
-| EX-15 | journal thread-safe, fichier + stderr, `localtime_r`, neutralisation | `journal.c` | Joseph | — | À faire (stub temporaire) |
-| EX-16 | client interactif | `client.c` | Joseph | — | À faire |
-| EX-17 | client `-frag <n>` | `client.c` | Joseph | — | À faire |
+| EX-15 | journal thread-safe, fichier + stderr, `localtime_r`, neutralisation | `journal.c` | Joseph | J01–J10, S1, S2, S4 | Testé (mutex dédié ; 8 threads × 2 000 lignes intactes ; neutralisation `\xNN` ; `/dev/full` ; TSan, ASan/UBSan, Valgrind : 0 rapport) |
+| EX-16 | client interactif | `client.c` | Joseph | C1, C3, C4 | Testé (bannière, 1 réponse par ligne, `BUSY` → code 3, fermeture par le serveur) |
+| EX-17 | client `-frag <n>` | `client.c` | Joseph | C2 | Testé (15 octets en 5 morceaux, ≥ 0,4 s, 1 réponse) |
 
 ## Tests T1 à T10 (sujet, 2.4)
 
-La recette officielle (`tests/scenario.sh`) est **à écrire par Joseph**. Correspondance indicative avec les tests du socle, qui ne la remplacent pas :
+Recette officielle : `tests/scenario.sh` (`make test` → `tests/resultats.txt`), exécutée le 2026-12-11 dans un conteneur Ubuntu 24.04 (gcc 13.3.0, Valgrind 3.22.0) avec `protocole=stub journal=reel client=reel` : **19 tests, 14 PASS, 0 FAIL, 5 SKIP**. Les tests SKIP dépendent de `protocole.c` (Samy) : ils sont écrits et s'activeront automatiquement, mais **n'ont encore jamais été exécutés** contre un protocole réel.
 
 | Test | Objet | Couvert par le socle ? | Statut recette |
 |---|---|---|---|
-| T1 | bannière | oui (R01) | À faire |
-| T2 | commande valide `OK ...` | non (métier) | Non applicable |
-| T3 | `FOO` → `ERR 400 UNKNOWN_CMD` | non (métier) | Non applicable |
-| T4 | fragmentation `STA` … `TS` | partiellement (R04, sans STATS) | À faire |
-| T5 | 1 000 caractères | oui (R05) | À faire |
-| T6 | max_clients + 2 `nc` | oui pour BUSY et threads (R07) ; le compteur `STATS` est métier | À faire |
-| T7 | opérations simultanées, ids distincts | non (métier) | Non applicable |
-| T8 | connexion muette | oui (R11) | À faire |
-| T9 | Ctrl+C sur `nc` | oui (R09) | À faire |
-| T10 | 20 connexions sous Valgrind | partiellement (R14 : 14 connexions, sans journal réel) | À faire |
+| T1 | bannière | oui (R01) | Testé |
+| T2 | commande valide `OK ...` | non (métier) | Non applicable (protocole absent) |
+| T3 | `FOO` → `ERR 400 UNKNOWN_CMD` | non (métier) | Non applicable (protocole absent) |
+| T4 | fragmentation `STA` … `TS` | partiellement (R04, sans STATS) | Non applicable (réponse `STATS` métier) |
+| T5 | 1 000 caractères | oui (R05) | Testé (`ERR 413` puis commande suivante traitée ; contenu `STATS` vérifié quand le protocole existera) |
+| T6 | max_clients + 2 `nc` | oui pour BUSY et threads (R07) | Testé (2 BUSY sur 2 ; 4 nouvelles sessions acceptées ensuite ; `STATS actifs=1` vérifié quand le protocole existera) |
+| T7 | opérations simultanées, ids distincts | non (métier) | Non applicable (protocole absent) |
+| T8 | connexion muette | oui (R11) | Testé (`ERR 408 TIMEOUT` après 60 s, `cause=timeout` dans `soc.log`) |
+| T9 | Ctrl+C sur `nc` | oui (R09) | Testé (`DISCONNECT` dans `soc.log`, serveur vivant) |
+| T10 | 20 connexions sous Valgrind | partiellement (R14) | Testé (18 sessions + 2 BUSY ; 26 allocs / 26 frees ; 0 descripteur client ; 0 erreur → `tests/valgrind.txt`) |
+
+Tests complémentaires de la recette : S1 (format et permissions de `soc.log`, fichier identique à stderr), S2 (falsification par le réseau), S3 (octet nul), S4 (aucun rapport de sanitizer), M1 (entrées malformées, non applicable sans protocole), C1–C4 (client). Sous `serveur_tsan` et `serveur_asan` (`--rapide --sans-valgrind`) : 12 PASS, 0 FAIL, 7 SKIP, 0 rapport.
+
+Tests unitaires du journal (`make test-journal`, `test-journal-tsan`, `test-journal-asan`) : **10 tests, 10 PASS, 0 FAIL** dans chacune des quatre exécutions (normale, Valgrind, TSan, ASan/UBSan).
 
 ## Bonus
 
@@ -55,9 +59,9 @@ La recette officielle (`tests/scenario.sh`) est **à écrire par Joseph**. Corre
 
 | Livrable | Emplacement | Statut |
 |---|---|---|
-| Sources, en-têtes, Makefile (`all`, `clean`, `tsan`) | racine | Socle fait ; modules de Samy et Joseph à faire |
-| `tests/scenario.sh` et `tests/resultats.txt` | `tests/` | À faire (Joseph) |
-| Extrait de journal ≥ 30 lignes | `tests/` | À faire (nécessite `journal.c`) |
-| Sortie Valgrind de T10 | `tests/valgrind.txt` | À faire (Joseph) |
+| Sources, en-têtes, Makefile (`all`, `clean`, `tsan`) | racine | Socle, `journal.c` et `client.c` faits ; modules de Samy à faire |
+| `tests/scenario.sh` et `tests/resultats.txt` | `tests/` | Fait (version stub du protocole ; à relancer sur la version complète) |
+| Extrait de journal ≥ 30 lignes | `tests/extrait_soc.log` | Fait (55 lignes : START, CONNECT, BUSY, LINE_TOO_LONG, TIMEOUT, BAD_CHAR, DISCONNECT, SHUTDOWN, STOP) ; sans alertes métier tant que le protocole est absent |
+| Sortie Valgrind de T10 | `tests/valgrind.txt` | Fait (à relancer sur la version complète) |
 | RAPPORT.md | racine | En préparation |
 | Au moins un commit par jalon | historique Git | Historique honnête : PR #30 (version complète générée, publiée le 2026-12-08), puis cette restructuration ; les commits des jalons suivants seront ceux de chaque membre |
