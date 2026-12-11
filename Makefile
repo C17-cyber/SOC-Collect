@@ -53,7 +53,8 @@ OBJ_SERVEUR_ASAN := $(SRC_SERVEUR:%.c=build/asan/%.o)
 CIBLES_ALL := serveur $(if $(wildcard client.c),client)
 
 .PHONY: all complet etat-modules clean tsan asan test-socle test-socle-rapide \
-        unit test sigpipe capacite help
+        unit test test-journal test-journal-tsan test-journal-asan \
+        sigpipe capacite help
 
 ## all              : compile ./serveur (+ ./client s'il existe), stubs si besoin
 all: etat-modules $(CIBLES_ALL)
@@ -118,6 +119,36 @@ unit:
 build/test_protocole: build/tests/test_protocole.o $(SRC_METIER:%.c=build/%.o) $(SRC_JOURNAL:%.c=build/%.o)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
+## test-journal     : tests unitaires du journal (tests/test_journal.c, Joseph), puis sous Valgrind
+#  Lie le test avec journal.c seul (sans réseau). Valgrind est obligatoire
+#  s'il est installé : toute erreur ou fuite fait échouer la cible.
+test-journal: build/test_journal
+	./build/test_journal
+	@if command -v valgrind >/dev/null; then \
+	    echo "valgrind --leak-check=full --track-fds=yes ./build/test_journal"; \
+	    valgrind -q --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all \
+	        --track-fds=yes --error-exitcode=1 ./build/test_journal; \
+	else echo "valgrind absent : passage Valgrind de test-journal NON EXECUTE"; fi
+
+## test-journal-tsan: tests unitaires du journal sous ThreadSanitizer
+test-journal-tsan: build/tsan/test_journal
+	TSAN_OPTIONS="halt_on_error=1 $${TSAN_OPTIONS:-}" ./build/tsan/test_journal
+
+## test-journal-asan: tests unitaires du journal sous AddressSanitizer + UBSan
+test-journal-asan: build/asan/test_journal
+	ASAN_OPTIONS="detect_leaks=1:abort_on_error=1:$${ASAN_OPTIONS:-}" \
+	UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1:$${UBSAN_OPTIONS:-}" \
+	    ./build/asan/test_journal
+
+build/test_journal: build/tests/test_journal.o build/journal.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+build/tsan/test_journal: build/tsan/tests/test_journal.o build/tsan/journal.o
+	$(CC) $(CFLAGS) $(TSAN_FLAGS) -o $@ $^ $(LDFLAGS)
+
+build/asan/test_journal: build/asan/tests/test_journal.o build/asan/journal.o
+	$(CC) $(CFLAGS) $(ASAN_FLAGS) -o $@ $^ $(LDFLAGS)
+
 ## test             : recette officielle T1..T10 (tests/scenario.sh, Joseph)
 test: all
 	@if [ ! -f tests/scenario.sh ]; then \
@@ -141,4 +172,5 @@ help:
 	@grep -E '^## ' Makefile | sed 's/^## /  make /'
 
 -include $(OBJ_SERVEUR:.o=.d) $(OBJ_CLIENT:.o=.d) build/tests/test_protocole.d \
+         build/tests/test_journal.d build/tsan/tests/test_journal.d build/asan/tests/test_journal.d \
          $(OBJ_SERVEUR_TSAN:.o=.d) $(OBJ_SERVEUR_ASAN:.o=.d)

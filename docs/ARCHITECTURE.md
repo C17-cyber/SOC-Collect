@@ -38,9 +38,9 @@ Tant que `protocole.c` et `journal.c` n'existent pas, `stubs/protocole_stub.c` e
 | `protocole.c` | analyse d'une ligne, commandes métier | Samy | 🛠️ |
 | `etat.c/.h` | état partagé du thème, ses mutex, ses fonctions d'accès | Samy | 🛠️ |
 | `journal.h` | contrat `journal_ouvrir`, `journal_fermer`, `journaliser` | interface | ✅ |
-| `journal.c` | journalisation thread-safe | Joseph | 🛠️ |
-| `client.c` | client interactif, mode `-frag` | Joseph | 🛠️ |
-| `tests/scenario.sh` | recette T1..T10 | Joseph | 🛠️ |
+| `journal.c` | journalisation thread-safe | Joseph | ✅ |
+| `client.c` | client interactif, mode `-frag` | Joseph | ✅ |
+| `tests/scenario.sh` | recette T1..T10 (+ `tests/test_journal.c`) | Joseph | ✅ |
 | `tests/socle_reseau.sh` | tests du socle réseau R01..R14 | Marwan | ✅ |
 
 Dépendances : `serveur.c` → `net_util`, `protocole.h`, `journal.h`. `protocole.c` ne connaît pas les sockets ; `serveur.c` ne connaît pas les commandes.
@@ -86,13 +86,27 @@ stateDiagram-v2
 |---|---|---|---|
 | `verrou_clients` (+ `cond_sessions`) | `serveur.c` | `nb_clients`, `table_ip` | Marwan ✅ |
 | verrou(s) de l'état métier | `etat.c` | à définir | Samy 🛠️ |
-| verrou du journal | `journal.c` | à définir | Joseph 🛠️ |
+| `g_mutex` (verrou du journal) | `journal.c` | `g_fichier`, `g_echecs_fichier`, l'écriture d'une ligne (fichier + stderr) | Joseph ✅ |
 
 Règles du socle : chaque fonction de places prend `verrou_clients`, modifie la mémoire, puis le relâche ; aucun appel bloquant, aucun `journaliser()` et aucun autre verrou sous `verrou_clients`. L'**ordre global des verrous** (EX-14) est à rédiger par Samy en tête de `etat.h`, en tenant compte de `verrou_clients` et du verrou du journal.
 
 ## 7. Journalisation
 
-Conception interne à rédiger par Joseph (format, mutex, neutralisation, politique d'échec). Le socle appelle `journaliser()` pour : `START`, `CONNECT`, `DISCONNECT cause=...`, `BUSY refuse`, `LINE_TOO_LONG (n/3)`, `TIMEOUT`, `PROTO ERR 400 BAD_CHAR`, erreurs système (`errno=<n>`), `SHUTDOWN`, `STOP`.
+*Rédacteur : Joseph.*
+
+| Point | Choix (`journal.c`) |
+|---|---|
+| Format | `2026-12-07T14:03:12 [WARN] s=12 127.0.0.1:51368 BUSY refuse` ; `s=- serveur` sans session |
+| Horodatage | heure locale, `localtime_r()` + `strftime()` ; `tzset()` une fois dans `journal_ouvrir()`, avant les threads |
+| Adresse | `inet_ntop()` sur `ctx->adr.sin_addr`, `ntohs(ctx->adr.sin_port)`, `ctx->id_session` en `%lu` |
+| Préparation | `vsnprintf` (1 024 octets, retour contrôlé, marqueur ` [tronque]`), neutralisation, horodatage et assemblage **hors verrou**, dans des tampons locaux |
+| Section critique | sous `g_mutex` seulement : `fputs` + `fflush` sur `soc.log`, puis `fputs` sur stderr. Aucun autre verrou pris, aucun rappel vers un autre module : `g_mutex` est toujours le **dernier** verrou de l'ordre global |
+| Neutralisation | octets < 0x20, ≥ 0x7f et `\` → `\xNN` (message, niveau, IP) |
+| Fichier | `open(O_WRONLY \| O_CREAT \| O_APPEND \| O_CLOEXEC \| O_NOFOLLOW, 0600)` puis `fdopen` ; fichier existant ramené à 0600 ; réouverture sans fuite |
+| Échec d'écriture | le serveur continue ; stderr toujours écrit ; avertissement au 1er échec puis tous les 100 ; `errno` numérique (pas `strerror`, non réentrante) |
+| `errno` | préservé pour l'appelant |
+
+Le socle appelle `journaliser()` pour : `START`, `CONNECT`, `DISCONNECT cause=...`, `BUSY refuse`, `LINE_TOO_LONG (n/3)`, `TIMEOUT`, `PROTO ERR 400 BAD_CHAR`, erreurs système (`errno=<n>`), `SHUTDOWN`, `STOP`.
 
 ## 8. Gestion des erreurs (socle)
 

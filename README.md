@@ -92,8 +92,8 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 | 🛰️ **Socle réseau** : socket, threads, `MAX_CLIENTS` / `BUSY`, flux TCP, `ERR 413`, SIGPIPE, inactivité, arrêt propre, limite par IP | Marwan | ✅ **Disponible** | `serveur.c`, `net_util.*`, `commun.h` |
 | 🧩 **Interfaces communes** : `traiter_commande`, `journaliser`, `serveur_clients_actifs` | Équipe | ✅ Fixées | `protocole.h`, `journal.h`, `commun.h` |
 | 📡 **Protocole métier** : `ALERT`, `STATS`, `QUIT`, état partagé, mutex, `LAST` (bonus) | Samy | 🛠️ **À développer** | `protocole.c`, `etat.c/.h` (stub temporaire) |
-| 🛡️ **Journalisation thread-safe** et **client** interactif / fragmenté | Joseph | 🛠️ **À développer** | `journal.c`, `client.c` (stub temporaire du journal) |
-| 🧪 **Recette officielle** T1..T10, Valgrind, TSan | Joseph | ⏳ **À réaliser** | `tests/scenario.sh` |
+| 🛡️ **Journalisation thread-safe** et **client** interactif / fragmenté | Joseph | ✅ **Disponible** (PR #32) | `journal.c`, `client.c`, `tests/test_journal.c` |
+| 🧪 **Recette officielle** T1..T10, Valgrind, TSan | Joseph | ✅ **Écrite** (T2, T3, T4, T7, M1 en attente du protocole) | `tests/scenario.sh` |
 | 📊 **Mesures de capacité** sur la version complète | Marwan | ⏳ À refaire | `tests/capacite.sh` |
 | 📝 **Rapport final** et note DSI | Équipe | ✍️ **En préparation** | [RAPPORT.md](RAPPORT.md) |
 
@@ -107,7 +107,7 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 | 1 | Serveur TCP concurrent, un thread par client, limite `MAX_CLIENTS`, refus explicite `BUSY` | `serveur.c`, test R07 |
 | 2 | État partagé protégé par `pthread_mutex_t`, sans condition de course ni interblocage | `etat.c`, `etat.h` (Samy, à développer) |
 | 3 | TCP traité comme un flux : lignes délimitées par `\n`, lecture bornée, envoi complet | `net_util.c`, tests R04, R05 |
-| 4 | Éprouver le serveur comme un attaquant | `tests/scenario.sh` (Joseph, à écrire) |
+| 4 | Éprouver le serveur comme un attaquant | `tests/scenario.sh` (Joseph) |
 | 5 | Défendre l'architecture devant un décideur | [RAPPORT.md](RAPPORT.md), note DSI |
 
 ## ▌ Équipe
@@ -131,7 +131,7 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 <tr>
 <td align="center">✅ socle disponible</td>
 <td align="center">🛠️ à développer</td>
-<td align="center">🛠️ à développer</td>
+<td align="center">✅ journal, client, recette</td>
 </tr>
 <tr>
 <td><code>feature/marwan-network</code></td>
@@ -182,9 +182,9 @@ Un **SOC** (*Security Operations Center*) reçoit en continu les alertes de diza
 - 🛠️ État partagé, mutex métier, ordre des verrous (EX-13, EX-14) — **Samy**
 - 🛠️ Analyse stricte des arguments (EX-11) — **Samy**
 - ⭐ `LAST <k>` (bonus) — **Samy**
-- 🛠️ Journal thread-safe, neutralisé, `soc.log` (EX-15) — **Joseph**
-- 🛠️ Client interactif + mode `-frag <n>` (EX-16, EX-17) — **Joseph**
-- 🛠️ Recette T1..T10, Valgrind, TSan — **Joseph**
+- ✅ Journal thread-safe, neutralisé, `soc.log` (EX-15) — **Joseph**
+- ✅ Client interactif + mode `-frag <n>` (EX-16, EX-17) — **Joseph**
+- ✅ Recette T1..T10, Valgrind, TSan — **Joseph** (tests métier en attente du protocole)
 
 **Outillage en place**
 
@@ -293,7 +293,7 @@ sequenceDiagram
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#14060a','primaryTextColor':'#ffffff','primaryBorderColor':'#ff1f3d','lineColor':'#ff1f3d','fontFamily':'monospace'}}}%%
 flowchart TB
     R["Règle du socle : verrou_clients n'est jamais tenu<br/>pendant un appel bloquant ni un autre module"]
-    A["verrou_clients (serveur.c) ✅<br/>nb_clients · table IP · cond_sessions"] -.->|ordre global : à documenter par Samy dans etat.h| B["verrou(s) de l'état métier (Samy) 🛠️"] -.-> C["verrou du journal (Joseph) 🛠️"]
+    A["verrou_clients (serveur.c) ✅<br/>nb_clients · table IP · cond_sessions"] -.->|ordre global : à documenter par Samy dans etat.h| B["verrou(s) de l'état métier (Samy) 🛠️"] -.-> C["g_mutex, verrou du journal (Joseph) ✅<br/>toujours le dernier verrou"]
     R -.-> A
 ```
 
@@ -301,7 +301,7 @@ flowchart TB
 |---|---|---|:-:|
 | `verrou_clients` | `nb_clients`, table par IP, attente de fin des sessions | Marwan | ✅ |
 | verrou(s) de l'état | identifiants, compteurs, `LAST` | Samy | 🛠️ |
-| verrou du journal | écriture de `soc.log` + stderr | Joseph | 🛠️ |
+| `g_mutex` (journal) | écriture de `soc.log` + stderr, compteur d'échecs | Joseph | ✅ |
 
 </details>
 

@@ -2,7 +2,7 @@
 
 > Coordination : **Joseph** (analyse de sécurité, registre des risques). Chaque responsable rédige les mécanismes de son périmètre. Ce serveur est un **projet pédagogique** : pas de chiffrement, pas d'authentification des sondes, pas d'intégrité cryptographique des alertes.
 >
-> État : la section 2.1 (socle réseau, Marwan) est rédigée et prouvée sur la version actuelle ; les sections marquées ✍️ sont à rédiger avec les modules de Samy et Joseph.
+> État : les sections 2.1 (socle réseau, Marwan) et 2.3 (journal et client, Joseph) sont rédigées et prouvées sur la version actuelle ; la section 2.2 (✍️) est à rédiger avec les modules de Samy.
 
 ## 1. Modèle de menace
 
@@ -24,7 +24,7 @@
 | Menace (sujet 3.1) | Contre-mesure | Exigence | Preuve (`tests/socle_resultats.txt`) |
 |---|---|---|---|
 | Débordement de tampon | `recv()` jamais plus grand que la place libre de `tampon_ligne_t` ; `ERR 413` ; octets jetés jusqu'au `\n` suivant ; fermeture au 3e | EX-06, EX-07 | R05 (1 000 et 100 000 octets), R06, R14 (Valgrind 0 erreur), ASan |
-| Octet nul dans une ligne | ligne rejetée avant le protocole (`ERR 400 BAD_CHAR`) | 3.1 | lecture de `serveur.c` (test dédié : ✍️ recette) |
+| Octet nul dans une ligne | ligne rejetée avant le protocole (`ERR 400 BAD_CHAR`) | 3.1 | recette S3 (`ERR 400 BAD_CHAR`, session maintenue) |
 | Saturation | `MAX_CLIENTS` : test + incrément sous `verrou_clients` ; `BUSY` sans thread ; bonus : limite par IP | EX-04 | R07 (5 threads pour 4 sessions, 2 `BUSY`), R08 |
 | Connexion muette | `SO_RCVTIMEO` 60 s → `ERR 408 TIMEOUT` ; `SO_SNDTIMEO` 10 s contre un client qui ne lit plus | EX-10 | R11 (60,1 s) |
 | Arrêt brutal (SIGPIPE) | `SIGPIPE` ignoré + `MSG_NOSIGNAL` | EX-09 | R10 (`send errno=32`, serveur vivant) ; contre-expérience `make sigpipe` (`tests/sigpipe.txt`) : sans protection, le serveur meurt |
@@ -40,14 +40,27 @@ Fonctions évitées dans le socle : `atoi` (→ `strtol` contrôlé), `sprintf` 
 | Condition de course | ✍️ | EX-13 | ✍️ (T7, TSan) |
 | Interblocage | ✍️ | EX-14 | ✍️ |
 
-### 2.3 Journal et client — *Joseph* ✍️
+### 2.3 Journal et client — *Joseph*
+
+Preuves : `make test-journal` (J01 à J10, aussi sous Valgrind, TSan et ASan/UBSan) et `tests/resultats.txt` (`make test`).
 
 | Menace | Contre-mesure | Exigence | Preuve |
 |---|---|---|---|
-| Falsification du journal | ✍️ | EX-15 | ✍️ |
-| Journal illisible (lignes entrelacées) | ✍️ | EX-15 | ✍️ |
+| Falsification du journal (fausse ligne injectée par `\n`, `\r`, séquence ANSI) | tout octet de contrôle, non ASCII ou `\` est remplacé par `\xNN` dans le message, le niveau et l'IP, **avant** l'écriture ; `\` est lui-même échappé, donc une séquence `\xNN` reçue du client ne peut pas être confondue avec une séquence produite par le journal | EX-15 | J04 (fausse ligne `\n2026-01-01T00:00:00 [CRIT] ...` → une seule ligne, `\x0a`) ; S2 (envoi réseau : 0 fausse ligne, 0 ligne non conforme) |
+| Journal illisible (lignes entrelacées) | ligne entière préparée hors verrou, puis **un seul** `fputs` par destination sous le mutex dédié `g_mutex` | EX-15 | J09 : 8 threads × 2 000 lignes, chaque ligne intacte et dans l'ordre de son thread, dans le fichier **et** sur stderr ; TSan 0 rapport |
+| Course sur l'état du journal | `g_fichier` et le compteur d'échecs ne sont lus ou modifiés que sous `g_mutex` | EX-15 | J10 : échecs simultanés, compteur exact ; contre-expérience : sans le mutex, TSan signale une *data race* (`journal.c`, `journaliser`) |
+| Lecture du journal par un autre compte | création `open(..., 0600)` ; fichier existant ramené à 0600 ; `O_NOFOLLOW` (pas de lien symbolique piégé) ; `O_CLOEXEC` | EX-15 | J07 ; S1 (`soc.log` en 600) |
+| Horodatage corrompu entre threads | `localtime_r()` (réentrante), `tzset()` appelé une fois avant les threads | EX-15 | J01 ; lecture de code |
+| Message trop long | `vsnprintf` borné à 1 023 octets, retour contrôlé ; troncature signalée par ` [tronque]`, jamais muette | EX-15 | J05 (5 000 octets, 1 023 octets exacts, 1 023 octets de contrôle) |
+| Client bloqué par le serveur | `poll()` sur stdin et la socket : `BUSY`, `ERR 408` et la fermeture par le serveur sont vus immédiatement ; `MSG_NOSIGNAL` via `envoyer_tout()` | EX-16 | C3 (`BUSY`, code 3) ; C4 (fermeture détectée alors que stdin reste ouvert) |
 
-**Politique de journalisation** ✍️ : événements journalisés, absence de secrets, comportement si `soc.log` ne peut plus être écrit.
+**Politique de journalisation** :
+
+- **Événements journalisés** : ceux du socle (`START`, `CONNECT`, `DISCONNECT cause=...`, `BUSY refuse`, `LINE_TOO_LONG (n/3)`, `TIMEOUT`, `PROTO ERR 400 BAD_CHAR`, erreurs système `errno=<n>`, `SHUTDOWN`, `STOP`) et ceux du protocole (alertes acceptées : identifiant, niveau, source, IP:port, message).
+- **Format** : `2026-12-07T14:03:12 [WARN] s=12 127.0.0.1:51368 BUSY refuse` (heure locale, niveau, numéro de session, IP:port) ; `s=- serveur` pour un événement sans session.
+- **Absence de secrets** : le journal ne peut pas deviner ce qui est secret ; les appelants ne lui passent ni mot de passe, ni clé, ni jeton. Le thème A ne transporte aucun secret ; le contenu des alertes est journalisé tel quel (neutralisé), car il est la donnée métier.
+- **Si `soc.log` ne peut plus être écrit** (disque plein, fichier supprimé, erreur d'E/S) : le serveur **continue** ; chaque événement reste écrit sur stderr ; un avertissement `journal : ecriture fichier impossible errno=<n> (<k> echec(s))` est émis au premier échec puis tous les 100 échecs ; l'indicateur d'erreur est effacé pour reprendre dès que possible (J06, J10). Si `soc.log` ne peut pas être **ouvert** au démarrage, le serveur refuse de démarrer (`serveur.c`).
+- **Limites** : pas de rotation, pas de signature ni de chaînage cryptographique (un attaquant **local** peut modifier le fichier), pas d'envoi vers un collecteur central (syslog/SIEM). Voir [RAPPORT.md](../RAPPORT.md#5-questions), question 2.
 
 ## 3. Risques résiduels connus (socle)
 
@@ -71,7 +84,12 @@ make sigpipe            # contre-expérience EX-09 -> tests/sigpipe.txt
 make tsan && PREFIXE_SERVEUR="setarch -R" SERVEUR=$PWD/serveur_tsan bash tests/socle_reseau.sh --rapide --sans-valgrind
 make asan && SERVEUR=$PWD/serveur_asan bash tests/socle_reseau.sh --rapide --sans-valgrind
 make unit               # Samy, quand tests/test_protocole.c existe
-make test               # Joseph, quand tests/scenario.sh existe
+make test-journal       # journal J01..J10, puis sous Valgrind
+make test-journal-tsan  # idem sous ThreadSanitizer
+make test-journal-asan  # idem sous AddressSanitizer + UBSan
+make test               # recette T1..T10 + S1..S4, M1, C1..C4 -> tests/resultats.txt
+make tsan && SERVEUR=$PWD/serveur_tsan bash tests/scenario.sh --rapide --sans-valgrind
+make asan && SERVEUR=$PWD/serveur_asan bash tests/scenario.sh --rapide --sans-valgrind
 ```
 
 > [!NOTE]
