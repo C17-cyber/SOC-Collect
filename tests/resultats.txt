@@ -1,5 +1,5 @@
 Recette SOC-Collect (tests/scenario.sh)
-Date        : 2026-12-11T10:08:12
+Date        : 2026-12-11T10:38:16
 Systeme     : Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
 Compilateur : gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 Serveur     : /src/serveur
@@ -28,12 +28,12 @@ Modules     : protocole=stub journal=reel client=reel
 [T5] Ligne trop longue (1 000 caracteres)
   Attendu     : ERR 413 LINE_TOO_LONG puis la commande suivante fonctionne
   Obtenu      : "ERR 413 LINE_TOO_LONG" puis "ERR 501 NOT_IMPLEMENTED" (commande suivante traitee par le stub)
-  Resultat    : PASS   (0.021 s)
+  Resultat    : PASS   (0.020 s)
 
 [T6] Saturation (max_clients + 2)
   Attendu     : exactement 2 BUSY, compteur revenu a 0
   Obtenu      : BUSY recus : 2/2 ; threads pendant la saturation : 5 (repos 1 + 4) ; apres fermeture, 4 nouvelles sessions acceptees : 4/4 
-  Resultat    : PASS   (0.965 s)
+  Resultat    : PASS   (0.967 s)
 
 [T7] Concurrence metier
   Attendu     : identifiants tous distincts
@@ -42,28 +42,28 @@ Modules     : protocole=stub journal=reel client=reel
 
 [T8] Inactivite
   Attendu     : ERR 408 TIMEOUT apres 60 s, DISCONNECT journalise
-  Obtenu      : "ERR 408 TIMEOUT" apres 62.0 s ; DISCONNECT cause=timeout journalise : +1
-  Resultat    : PASS   (61.990 s)
+  Obtenu      : "ERR 408 TIMEOUT" apres 60.5 s ; DISCONNECT cause=timeout journalise : +1
+  Resultat    : PASS   (60.524 s)
 
 [T9] Deconnexion brutale (Ctrl+C)
   Attendu     : pas de plantage, DISCONNECT journalise
   Obtenu      : nc interrompu par SIGINT ; DISCONNECT +1 dans soc.log ; serveur vivant ; nouvelle connexion : "HELLO SOC-Collect v1"
-  Resultat    : PASS   (0.525 s)
+  Resultat    : PASS   (0.526 s)
 
 [T10] Fuites : 20 connexions sous Valgrind
   Attendu     : 0 octet perdu, aucun descripteur client ouvert
   Obtenu      : 20 connexions (2 BUSY) ; All heap blocks were freed ; 0 descripteur(s) client ouvert(s) ; ERROR SUMMARY: 0 errors ; code 0 (tests/valgrind.txt)
-  Resultat    : PASS   (2.739 s)
+  Resultat    : PASS   (2.871 s)
 
 [S1] Journal : format, permissions, fichier + stderr (EX-15)
   Attendu     : 600, lignes conformes, evenements reseau presents
   Obtenu      : permissions 600 ; 15 lignes, 0 non conforme(s) ; evenements : START CONNECT DISCONNECT LINE_TOO_LONG ; BUSY (serveur sat) : 2 ; stderr identique au fichier : oui
-  Resultat    : PASS   (0.024 s)
+  Resultat    : PASS   (0.023 s)
 
 [S2] Falsification du journal (EX-15)
   Attendu     : aucune fausse ligne, contenu neutralise
   Obtenu      : 4 ligne(s) ajoutee(s) ; fausses lignes : 0 ; lignes non conformes : 0 (stub : contenu client non journalise ; neutralisation prouvee par make test-journal J04)
-  Resultat    : PASS   (0.327 s)
+  Resultat    : PASS   (0.325 s)
 
 [S3] Octet nul dans une ligne
   Attendu     : ERR 400 BAD_CHAR, session maintenue
@@ -83,17 +83,17 @@ Modules     : protocole=stub journal=reel client=reel
 [C2] Client -frag 3 (EX-17)
   Attendu     : une reponse, pauses de 100 ms
   Obtenu      : 15 octets en 5 morceaux : 1 reponse, duree 0.41 s, code 0
-  Resultat    : PASS   (0.419 s)
+  Resultat    : PASS   (0.417 s)
 
 [C3] Client face a BUSY (EX-16)
   Attendu     : BUSY affiche, code 3
   Obtenu      : affiche "BUSY", code 3
-  Resultat    : PASS   (0.022 s)
+  Resultat    : PASS   (0.021 s)
 
 [C4] Client : fermeture par le serveur (EX-16)
   Attendu     : arret propre sans attendre stdin
   Obtenu      : 3 x ERR 413 affiches, code 0 (124 = bloque)
-  Resultat    : PASS   (0.014 s)
+  Resultat    : PASS   (0.015 s)
 
 [S4] Sanitizers : aucun rapport dans les sorties serveur
   Attendu     : 0 rapport

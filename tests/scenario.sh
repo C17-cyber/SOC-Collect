@@ -119,6 +119,19 @@ lancer() {                # ID titre attendu fonction
     echo
 }
 
+# Client C : les jobs TSan/ASan ne compilent que le serveur instrumenté ;
+# on compile alors ./client (version normale) une fois, à la demande.
+# client.c absent : tests du client NON APPLICABLES (SKIP), jamais PASS.
+client_pret() {
+    [ -x "$CLIENT" ] && return 0
+    if [ ! -f "$RACINE/client.c" ]; then OBTENU="client.c absent : NON APPLICABLE"; return 77; fi
+    if [ "$CLIENT" = "$RACINE/client" ] && make -C "$RACINE" -s client >/dev/null 2>&1 && [ -x "$CLIENT" ]; then
+        return 0
+    fi
+    OBTENU="compilation du client impossible ($CLIENT)"
+    return 1
+}
+
 # ------------------------------------------------------------------- serveur
 P_MAIN=$PORT
 demarrer_serveur main "$P_MAIN" 4 || { echo "Demarrage impossible :"; cat "$TRAVAIL/main/stderr.log"; exit 1; }
@@ -356,14 +369,14 @@ s4() {
 
 # ------------------------------------------------------- client (EX-16, 17)
 c1() {
-    [ -x "$CLIENT" ] || { OBTENU="client absent"; return 1; }
+    client_pret || return $?
     local out; out=$(printf 'PING\nSTATS\n' | timeout 10 "$CLIENT" "$HOTE" "$P_MAIN"); local rc=$?
     local l1 n; l1=$(echo "$out" | head -n 1); n=$(echo "$out" | tail -n +2 | wc -l)
     OBTENU="banniere \"$l1\", $n reponse(s) pour 2 lignes, code $rc"
     [ "$l1" = "HELLO SOC-Collect v1" ] && [ "$n" -eq 2 ] && [ "$rc" -eq 0 ]
 }
 c2() {
-    [ -x "$CLIENT" ] || { OBTENU="client absent"; return 1; }
+    client_pret || return $?
     local t0=$EPOCHREALTIME
     local out; out=$(printf 'PING-FRAGMENTE\n' | timeout 20 "$CLIENT" "$HOTE" "$P_MAIN" -frag 3); local rc=$?
     local d; d=$(awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN{printf "%.2f", b-a}')
@@ -373,7 +386,7 @@ c2() {
     [ "$n" -eq 1 ] && [ "$rc" -eq 0 ] && awk -v d="$d" 'BEGIN{exit !(d >= 0.4)}'
 }
 c3() {
-    [ -x "$CLIENT" ] || { OBTENU="client absent"; return 1; }
+    client_pret || return $?
     demarrer_serveur plein "$((PORT + 5))" 1 || { OBTENU="demarrage impossible"; return 1; }
     nc "$HOTE" "$((PORT + 5))" <"$FIFO" >/dev/null 2>&1 & local q=$!
     attendre_compte ' CONNECT$' plein 1
@@ -383,7 +396,7 @@ c3() {
     [ "$out" = "BUSY" ] && [ "$rc" -eq 3 ]
 }
 c4() {
-    [ -x "$CLIENT" ] || { OBTENU="client absent"; return 1; }
+    client_pret || return $?
     # Le serveur ferme (3 lignes trop longues) alors que stdin reste ouvert :
     # le client doit le détecter et s'arrêter seul.
     local long; long=$(head -c 400 /dev/zero | tr '\0' 'E')
